@@ -38,16 +38,26 @@ Deux fichiers JAR sont generes dans le dossier `target/` :
 
 ```bash
 java -jar target/taskflow-1.1.0-SNAPSHOT-all.jar
+
 ```
+**Important :** seul le fichier `taskflow-1.1.0-SNAPSHOT-all.jar` doit etre execute. Le JAR standard `taskflow-1.1.0-SNAPSHOT.jar` ne contient pas toutes les dependances ni le manifeste necessaire a son execution.
 
 Java 21 est necessaire pour executer le programme. Une installation de Maven n'est pas necessaire pour lancer le JAR.
 
 ### Verification
 
-Le lancement du programme et l'ajout d'une tache ont ete verifies avec succes.
 
-La verification finale de l'exportation Excel et du fonctionnement dans un environnement isole reste a confirmer.
+Les tests suivants ont ete realises avec succes :
 
+- Compilation du projet avec Maven Wrapper.
+- Generation du JAR executable avec toutes les dependances.
+- Lancement du programme avec la commande java -jar.
+- Ajout et affichage des taches.
+- Exportation des taches vers Excel.
+- Execution du JAR dans un dossier independant du projet.
+- Exportation Excel dans un environnement isole.
+
+Ces tests confirment que le JAR fonctionne sans Maven et sans les fichiers sources du projet.
 ### Conclusion
 
 La configuration de Maven Shade permet de produire un JAR executable autonome et facilite la distribution de TaskFlow.

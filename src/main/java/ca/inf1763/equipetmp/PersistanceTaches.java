@@ -8,8 +8,11 @@ import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class PersistanceTaches {
+    private static final Logger LOG = LoggerFactory.getLogger(PersistanceTaches.class);
 
     private static final String DOSSIER_DATA = "data";
     private static final String FICHIER_CSV = "data/taches.csv";
@@ -31,18 +34,21 @@ public class PersistanceTaches {
                                 tache.isTerminee());
             }
             System.out.println("Sauvegarde reussie : " + taches.size() + " tache(s).");
+LOG.info("Sauvegarde réussie : {} tâche(s).", taches.size());
         } catch (IOException e) {
-            System.out.println("Echec de la sauvegarde : " + e.getMessage());
+   LOG.error("Échec de la sauvegarde des tâches.", e);
+      System.out.println("Echec de la sauvegarde : " + e.getMessage());
         }
     }
 
     public static List<Tache> charger() {
         List<Tache> taches = new ArrayList<>();
         File fichier = new File(FICHIER_CSV);
-        if (!fichier.exists()) {
-            System.out.println("Aucun fichier de donnees : demarrage avec une liste vide.");
-            return taches;
-        }
+       if (!fichier.exists()) {
+    LOG.info("Aucun fichier de données trouvé. Démarrage avec une liste vide.");
+    System.out.println("Aucun fichier de donnees : demarrage avec une liste vide.");
+    return taches;
+}
 
         try (BufferedReader reader = new BufferedReader(new FileReader(fichier))) {
             String ligne;
@@ -53,9 +59,10 @@ public class PersistanceTaches {
 
                 String[] colonnes = ligne.split(";", -1);
                 if (colonnes.length < 5) {
-                    System.out.println("Ligne ignoree (format invalide) : " + ligne);
-                    continue;
-                }
+    LOG.warn("Ligne ignorée car son format est invalide.");
+    System.out.println("Ligne ignoree (format invalide) : " + ligne);
+    continue;
+}
 
                 int identifiant = Integer.parseInt(colonnes[0]);
                 String titre = colonnes[1];
@@ -72,7 +79,9 @@ public class PersistanceTaches {
                 taches.add(tache);
             }
             System.out.println("Donnees rechargees : " + taches.size() + " tache(s).");
+LOG.info("Chargement réussi : {} tâche(s).", taches.size());
         } catch (Exception e) {
+LOG.error("Impossible de lire le fichier de données.", e);
             System.out.println("Fichier illisible : " + e.getMessage());
         }
         return taches;

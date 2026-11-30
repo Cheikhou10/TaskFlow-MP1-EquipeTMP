@@ -4,4 +4,10 @@ out/
 
 src/GestionnaireTaches.sauvegarde.txt
 data/
+target/logs/
+logs/
+logs/
+
+logs/
+
 target/

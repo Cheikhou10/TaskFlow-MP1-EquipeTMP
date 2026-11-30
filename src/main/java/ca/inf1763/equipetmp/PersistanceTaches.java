@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.text.Normalizer;
 
 public class PersistanceTaches {
 
@@ -69,8 +70,13 @@ public class PersistanceTaches {
                 int identifiant = Integer.parseInt(colonnes[0]);
                 String titre = colonnes[1];
 
-                Priorite priorite = Priorite.valueOf(
-                        colonnes[2].trim().toUpperCase(Locale.ROOT));
+                // B.2 : Compatibilite avec les priorites de la v1.0.0
+                String prioriteNormalisee = Normalizer.normalize(
+                        colonnes[2].trim(), Normalizer.Form.NFD)
+                        .replaceAll("\\p{M}", "")
+                        .toUpperCase(Locale.ROOT);
+
+                Priorite priorite = Priorite.valueOf(prioriteNormalisee);
 
                 String echeanceTexte = colonnes[3];
                 boolean terminee = Boolean.parseBoolean(colonnes[4]);

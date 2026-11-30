@@ -89,11 +89,13 @@ public static void main(String[] args) {
 
         System.out.print("Priorite (Basse/Normale/Elevee) [Normale] : ");
         String priorite = scanner.nextLine().trim();
-
+        
+        // Si l'utilisateur appuie sur Entrée sans rien écrire, on met "Normale"
         if (priorite.isEmpty()) {
             priorite = "Normale";
         }
 
+        // On ajoute la tâche une seule fois et on récupère son ID
         int id = gestionnaire.ajouterTache(titre, priorite);
         System.out.println("Tache ajoutee avec succes. Identifiant : #" + id);
 

@@ -8,6 +8,7 @@ import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,65 +26,80 @@ public class PersistanceTaches {
 
         try (PrintWriter writer = new PrintWriter(FICHIER_CSV)) {
             for (Tache tache : taches) {
-                String echeance = (tache.getEcheance() == null) ? "" : tache.getEcheance().toString();
+                String echeance = (tache.getEcheance() == null)
+                        ? ""
+                        : tache.getEcheance().toString();
+
                 writer.println(
                         tache.getId() + ";" +
                                 tache.getTitre() + ";" +
-                                tache.getPriorite() + ";" +
+                                tache.getPriorite().toString() + ";" +
                                 echeance + ";" +
                                 tache.isTerminee());
             }
+
             System.out.println("Sauvegarde reussie : " + taches.size() + " tache(s).");
-LOG.info("Sauvegarde réussie : {} tâche(s).", taches.size());
+            LOG.info("Sauvegarde réussie : {} tâche(s).", taches.size());
         } catch (IOException e) {
-   LOG.error("Échec de la sauvegarde des tâches.", e);
-      System.out.println("Echec de la sauvegarde : " + e.getMessage());
+            LOG.error("Échec de la sauvegarde des tâches.", e);
+            System.out.println("Echec de la sauvegarde : " + e.getMessage());
         }
     }
 
     public static List<Tache> charger() {
         List<Tache> taches = new ArrayList<>();
         File fichier = new File(FICHIER_CSV);
-       if (!fichier.exists()) {
-    LOG.info("Aucun fichier de données trouvé. Démarrage avec une liste vide.");
-    System.out.println("Aucun fichier de donnees : demarrage avec une liste vide.");
-    return taches;
-}
+
+        if (!fichier.exists()) {
+            LOG.info("Aucun fichier de données trouvé. Démarrage avec une liste vide.");
+            System.out.println("Aucun fichier de donnees : demarrage avec une liste vide.");
+            return taches;
+        }
 
         try (BufferedReader reader = new BufferedReader(new FileReader(fichier))) {
             String ligne;
+
             while ((ligne = reader.readLine()) != null) {
                 ligne = ligne.trim();
+
                 if (ligne.isEmpty())
                     continue;
 
                 String[] colonnes = ligne.split(";", -1);
+
                 if (colonnes.length < 5) {
-    LOG.warn("Ligne ignorée car son format est invalide.");
-    System.out.println("Ligne ignoree (format invalide) : " + ligne);
-    continue;
-}
+                    LOG.warn("Ligne ignorée car son format est invalide.");
+                    System.out.println("Ligne ignoree (format invalide) : " + ligne);
+                    continue;
+                }
 
                 int identifiant = Integer.parseInt(colonnes[0]);
                 String titre = colonnes[1];
-                String priorite = colonnes[2];
+
+                Priorite priorite = Priorite.valueOf(
+                        colonnes[2].trim().toUpperCase(Locale.ROOT));
+
                 String echeanceTexte = colonnes[3];
                 boolean terminee = Boolean.parseBoolean(colonnes[4]);
 
                 Tache tache = new Tache(identifiant, titre);
                 tache.setPriorite(priorite);
+
                 if (!echeanceTexte.isEmpty()) {
                     tache.setEcheance(LocalDate.parse(echeanceTexte));
                 }
+
                 tache.setTerminee(terminee);
                 taches.add(tache);
             }
+
             System.out.println("Donnees rechargees : " + taches.size() + " tache(s).");
-LOG.info("Chargement réussi : {} tâche(s).", taches.size());
+            LOG.info("Chargement réussi : {} tâche(s).", taches.size());
         } catch (Exception e) {
-LOG.error("Impossible de lire le fichier de données.", e);
+            LOG.error("Impossible de lire le fichier de données.", e);
             System.out.println("Fichier illisible : " + e.getMessage());
         }
+
         return taches;
     }
 }

@@ -3,6 +3,9 @@ package ca.inf1763.equipetmp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+
+
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -18,34 +21,34 @@ public class GestionnaireTaches {
         }
         titre = titre.trim();
 
-        if (priorite == null || priorite.trim().isEmpty()) {
-            priorite = "Normale";
-        }
+        Priorite prioriteChoisie = Priorite.NORMALE;
 
-        String prioriteNormalisee = priorite.trim().toLowerCase(Locale.ROOT);
-        prioriteNormalisee = prioriteNormalisee
-                .replace("é", "e")
-                .replace("è", "e")
-                .replace("ê", "e")
-                .replace("ë", "e");
+        if (priorite != null && !priorite.trim().isEmpty()) {
+            String prioriteNormalisee = priorite.trim().toLowerCase(Locale.ROOT);
+            prioriteNormalisee = prioriteNormalisee
+                    .replace("é", "e")
+                    .replace("è", "e")
+                    .replace("ê", "e")
+                    .replace("ë", "e");
 
-        switch (prioriteNormalisee) {
-            case "basse":
-                priorite = "Basse";
-                break;
-            case "normale":
-                priorite = "Normale";
-                break;
-            case "elevee":
-            case "haute":
-                priorite = "Elevee";
-                break;
-            default:
-                throw new IllegalArgumentException("Priorite invalide. Choisissez Basse, Normale ou Elevee.");
+            switch (prioriteNormalisee) {
+                case "basse":
+                    prioriteChoisie = Priorite.BASSE;
+                    break;
+                case "normale":
+                    prioriteChoisie = Priorite.NORMALE;
+                    break;
+                case "elevee":
+                case "haute":
+                    prioriteChoisie = Priorite.ELEVEE;
+                    break;
+                default:
+                    throw new IllegalArgumentException("Priorite invalide. Choisissez Basse, Normale ou Elevee.");
+            }
         }
 
         Tache nouvelleTache = new Tache(prochainId++, titre);
-        nouvelleTache.setPriorite(priorite);
+        nouvelleTache.setPriorite(prioriteChoisie);
         taches.add(nouvelleTache);
 
         return nouvelleTache.getId();
@@ -77,12 +80,12 @@ public class GestionnaireTaches {
             return;
         }
 
-        if (tacheTrouvee.isTerminee()) {
+        if (tacheTrouvee.getStatut() == Statut.TERMINEE) {
             System.out.println("La tache #" + id + " est deja terminee.");
             return;
         }
 
-        tacheTrouvee.setTerminee(true);
+        tacheTrouvee.setStatut(Statut.TERMINEE);
         System.out.println("La tache #" + id + " a ete marquee comme terminee.");
     }
 
@@ -101,22 +104,22 @@ public class GestionnaireTaches {
             return;
         }
 
-        if (priorite == null || !(priorite.equalsIgnoreCase("Basse") || priorite.equalsIgnoreCase("Normale")
-                || priorite.equalsIgnoreCase("Elevee"))) {
+        Priorite nouvellePriorite = null;
+
+        for (Priorite valeur : Priorite.values()) {
+            if (valeur.toString().equalsIgnoreCase(priorite)) {
+                nouvellePriorite = valeur;
+                break;
+            }
+        }
+
+        if (nouvellePriorite == null) {
             System.out.println("Erreur : priorite invalide. Choisissez Basse, Normale ou Elevee.");
             return;
         }
 
-        if (priorite.equalsIgnoreCase("Basse")) {
-            priorite = "Basse";
-        } else if (priorite.equalsIgnoreCase("Normale")) {
-            priorite = "Normale";
-        } else {
-            priorite = "Elevee";
-        }
-
-        tacheTrouvee.setPriorite(priorite);
-        System.out.println("La priorite de la tache #" + id + " a ete modifiee a " + priorite + ".");
+        tacheTrouvee.setPriorite(nouvellePriorite);
+        System.out.println("La priorite de la tache #" + id + " a ete modifiee a " + nouvellePriorite + ".");
     }
 
     public void gererEcheance(int id, String date) {

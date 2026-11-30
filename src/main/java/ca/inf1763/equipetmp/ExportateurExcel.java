@@ -51,7 +51,7 @@ public class ExportateurExcel {
 
                 ligne.createCell(0).setCellValue(tache.getId());
                 ligne.createCell(1).setCellValue(tache.getTitre());
-                ligne.createCell(2).setCellValue(tache.getPriorite());
+                ligne.createCell(2).setCellValue(tache.getPriorite().toString());
 
                 String echeance = (tache.getEcheance() == null)
                         ? "Aucune"
@@ -59,11 +59,7 @@ public class ExportateurExcel {
 
                 ligne.createCell(3).setCellValue(echeance);
 
-                String statut = tache.isTerminee()
-                        ? "Terminee"
-                        : "A faire";
-
-                ligne.createCell(4).setCellValue(statut);
+                ligne.createCell(4).setCellValue(tache.getStatut().toString());
             }
 
             for (int i = 0; i < 5; i++) {

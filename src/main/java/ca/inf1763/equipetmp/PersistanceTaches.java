@@ -8,6 +8,7 @@ import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class PersistanceTaches {
 
@@ -22,15 +23,19 @@ public class PersistanceTaches {
 
         try (PrintWriter writer = new PrintWriter(FICHIER_CSV)) {
             for (Tache tache : taches) {
-                String echeance = (tache.getEcheance() == null) ? "" : tache.getEcheance().toString();
+                String echeance = (tache.getEcheance() == null)
+                        ? "" : tache.getEcheance().toString();
+
                 writer.println(
                         tache.getId() + ";" +
-                                tache.getTitre() + ";" +
-                                tache.getPriorite() + ";" +
-                                echeance + ";" +
-                                tache.isTerminee());
+                        tache.getTitre() + ";" +
+                        tache.getPriorite().toString() + ";" +
+                        echeance + ";" +
+                        tache.isTerminee());
             }
+
             System.out.println("Sauvegarde reussie : " + taches.size() + " tache(s).");
+
         } catch (IOException e) {
             System.out.println("Echec de la sauvegarde : " + e.getMessage());
         }
@@ -39,6 +44,7 @@ public class PersistanceTaches {
     public static List<Tache> charger() {
         List<Tache> taches = new ArrayList<>();
         File fichier = new File(FICHIER_CSV);
+
         if (!fichier.exists()) {
             System.out.println("Aucun fichier de donnees : demarrage avec une liste vide.");
             return taches;
@@ -46,12 +52,15 @@ public class PersistanceTaches {
 
         try (BufferedReader reader = new BufferedReader(new FileReader(fichier))) {
             String ligne;
+
             while ((ligne = reader.readLine()) != null) {
                 ligne = ligne.trim();
+
                 if (ligne.isEmpty())
                     continue;
 
                 String[] colonnes = ligne.split(";", -1);
+
                 if (colonnes.length < 5) {
                     System.out.println("Ligne ignoree (format invalide) : " + ligne);
                     continue;
@@ -59,22 +68,30 @@ public class PersistanceTaches {
 
                 int identifiant = Integer.parseInt(colonnes[0]);
                 String titre = colonnes[1];
-                String priorite = colonnes[2];
+
+                Priorite priorite = Priorite.valueOf(
+                        colonnes[2].trim().toUpperCase(Locale.ROOT));
+
                 String echeanceTexte = colonnes[3];
                 boolean terminee = Boolean.parseBoolean(colonnes[4]);
 
                 Tache tache = new Tache(identifiant, titre);
                 tache.setPriorite(priorite);
+
                 if (!echeanceTexte.isEmpty()) {
                     tache.setEcheance(LocalDate.parse(echeanceTexte));
                 }
+
                 tache.setTerminee(terminee);
                 taches.add(tache);
             }
+
             System.out.println("Donnees rechargees : " + taches.size() + " tache(s).");
+
         } catch (Exception e) {
             System.out.println("Fichier illisible : " + e.getMessage());
         }
+
         return taches;
     }
 }

@@ -5,16 +5,16 @@ import java.time.LocalDate;
 public class Tache {
     private final int id;
     private final String titre;
-    private String priorite;
+    private Priorite priorite;
     private LocalDate echeance;
-    private boolean terminee;
+    private Statut statut;
 
     public Tache(int id, String titre) {
         this.id = id;
         this.titre = titre;
-        this.priorite = "Normale";
+        this.priorite = Priorite.NORMALE;
         this.echeance = null;
-        this.terminee = false;
+        this.statut = Statut.A_FAIRE;
     }
 
     public int getId() {
@@ -25,11 +25,11 @@ public class Tache {
         return titre;
     }
 
-    public String getPriorite() {
+    public Priorite getPriorite() {
         return priorite;
     }
 
-    public void setPriorite(String priorite) {
+    public void setPriorite(Priorite priorite) {
         this.priorite = priorite;
     }
 
@@ -41,18 +41,31 @@ public class Tache {
         this.echeance = echeance;
     }
 
+    public Statut getStatut() {
+        return statut;
+    }
+
+    public void setStatut(Statut statut) {
+        this.statut = statut;
+    }
+
     public boolean isTerminee() {
-        return terminee;
+        return statut == Statut.TERMINEE;
     }
 
     public void setTerminee(boolean terminee) {
-        this.terminee = terminee;
+        this.statut = terminee
+                ? Statut.TERMINEE
+                : Statut.A_FAIRE;
     }
 
     @Override
     public String toString() {
-        String echeanceTexte = (echeance == null) ? "aucune" : echeance.toString();
-        String statut = terminee ? "Terminee" : "A faire";
-        return "#" + id + " | " + titre + " | " + priorite + " | " + echeanceTexte + " | " + statut;
+        String echeanceTexte = (echeance == null)
+                ? "aucune" : echeance.toString();
+
+        return "#" + id + " | " + titre + " | "
+                + priorite + " | " + echeanceTexte
+                + " | " + statut;
     }
 }

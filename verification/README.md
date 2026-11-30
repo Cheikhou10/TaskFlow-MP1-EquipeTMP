@@ -18,9 +18,13 @@ Le filet de securite permet de verifier que les refactorings ne modifient pas le
 
 ## 3. Organisation des fichiers
 
-- `scenarios/` : fichiers contenant les saisies utilisateur.
-- `references/` : resultats de reference obtenus lors de l'execution.
-- `rejouer.sh` : script permettant de rejouer les scenarios et de comparer les resultats.
+## 3. Organisation des fichiers
+
+- `scenarios/` : saisies utilisateur de la version de reference.
+- `scenarios-maven/` : scenarios adaptes a la version Maven.
+- `references/` : resultats de reference conserves.
+- `rapports/` : resultats des comparaisons.
+- `rejouer.sh` : script automatique de verification.
 
 ## 4. Version de reference
 
@@ -34,17 +38,31 @@ Ce choix reste soumis a la validation de l'equipe et du professeur. L'etiquette 
 
 ## 5. Execution des verifications
 
-Sur la version de reference provisoire, compiler les classes principales :
+Depuis la racine du projet, executer :
 
-`javac -encoding UTF-8 -d out src/TaskFlow.java src/GestionnaireTaches.java src/Tache.java`
+```bash
+./mvnw clean package
+./mvnw dependency:copy-dependencies
+bash verification/rejouer.sh
+```
 
-Puis executer le script :
+Le script compare les resultats obtenus aux references
+avec la commande `diff`.
 
-`bash verification/rejouer.sh`
+- [OK] : aucune difference detectee.
+- [ECHEC] : differences detectees.
 
-Le script compare les resultats obtenus aux references a l'aide de la commande `diff`. Chaque verification reussie est signalee par `[OK]`.
+Les scenarios sont executes dans un dossier temporaire
+afin de proteger les donnees reelles de l'application.
 
-Les scenarios sont executes dans un dossier temporaire afin de ne pas modifier les donnees reelles de l'application.
+Le script prend en charge Windows, Linux et macOS.
+Les tests ont ete effectues sous Windows avec Git Bash.
+
+Les huit executions se terminent sans exception Java.
+Cependant, les huit comparaisons textuelles restent
+en echec en raison des differences observees.
+
+La non-regression stricte reste a valider.
 
 ## 6. Critere de reussite
 

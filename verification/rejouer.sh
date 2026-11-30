@@ -4,7 +4,11 @@ set -euo pipefail
 BASE="$(cd "$(dirname "$0")" && pwd)"
 PROJET="$(dirname "$BASE")"
 
-CLASSPATH="$(cygpath -w "$PROJET/target/classes");$(cygpath -w "$PROJET/target/dependency")/*"
+if command -v cygpath >/dev/null 2>&1; then
+    CLASSPATH="$(cygpath -w "$PROJET/target/classes");$(cygpath -w "$PROJET/target/dependency")/*"
+else
+    CLASSPATH="$PROJET/target/classes:$PROJET/target/dependency/*"
+fi
 
 EXECUTION="$(mktemp -d)"
 

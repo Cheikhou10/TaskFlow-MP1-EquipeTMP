@@ -76,8 +76,17 @@ public class PersistanceTaches {
                 int identifiant = Integer.parseInt(colonnes[0]);
                 String titre = colonnes[1];
 
-                Priorite priorite = Priorite.valueOf(
-                        colonnes[2].trim().toUpperCase(Locale.ROOT));
+                // --- C'EST ICI QUE FATOU A FAIT SA CORRECTION (B.2) ---
+                String prioriteTexte = colonnes[2].trim().toUpperCase(Locale.ROOT);
+                // On enlève les accents pour que l'ancien "ÉLEVÉE" redevienne "ELEVEE"
+                prioriteTexte = prioriteTexte
+                        .replace("É", "E")
+                        .replace("È", "E")
+                        .replace("Ê", "E")
+                        .replace("Ë", "E");
+
+                Priorite priorite = Priorite.valueOf(prioriteTexte);
+                // ------------------------------------------------------
 
                 String echeanceTexte = colonnes[3];
                 boolean terminee = Boolean.parseBoolean(colonnes[4]);

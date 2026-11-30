@@ -7,46 +7,52 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class GestionnaireTaches {
+    private static final Logger LOG = LoggerFactory.getLogger(GestionnaireTaches.class);
     private final List<Tache> taches = new ArrayList<>();
     private int prochainId = 1;
 
     public int ajouterTache(String titre, String priorite) {
         if (titre == null || titre.trim().isEmpty()) {
+            LOG.warn("Tentative d'ajout d'une tâche sans titre.");
             throw new IllegalArgumentException("Le titre est obligatoire et ne peut pas etre vide.");
         }
         titre = titre.trim();
 
-        if (priorite == null || priorite.trim().isEmpty()) {
-            priorite = "Normale";
-        }
+        Priorite prioriteChoisie = Priorite.NORMALE;
 
-        String prioriteNormalisee = priorite.trim().toLowerCase(Locale.ROOT);
-        prioriteNormalisee = prioriteNormalisee
-                .replace("é", "e")
-                .replace("è", "e")
-                .replace("ê", "e")
-                .replace("ë", "e");
+        if (priorite != null && !priorite.trim().isEmpty()) {
+            String prioriteNormalisee = priorite.trim().toLowerCase(Locale.ROOT);
+            prioriteNormalisee = prioriteNormalisee
+                    .replace("é", "e")
+                    .replace("è", "e")
+                    .replace("ê", "e")
+                    .replace("ë", "e");
 
-        switch (prioriteNormalisee) {
-            case "basse":
-                priorite = "Basse";
-                break;
-            case "normale":
-                priorite = "Normale";
-                break;
-            case "elevee":
-            case "haute":
-                priorite = "Elevee";
-                break;
-            default:
-                throw new IllegalArgumentException("Priorite invalide. Choisissez Basse, Normale ou Elevee.");
+            switch (prioriteNormalisee) {
+                case "basse":
+                    prioriteChoisie = Priorite.BASSE;
+                    break;
+                case "normale":
+                    prioriteChoisie = Priorite.NORMALE;
+                    break;
+                case "elevee":
+                case "haute":
+                    prioriteChoisie = Priorite.ELEVEE;
+                    break;
+                default:
+                    LOG.warn("Tentative d'ajout avec une priorité invalide : {}", priorite);
+                    throw new IllegalArgumentException("Priorite invalide. Choisissez Basse, Normale ou Elevee.");
+            }
         }
 
         Tache nouvelleTache = new Tache(prochainId++, titre);
-        nouvelleTache.setPriorite(priorite);
+        nouvelleTache.setPriorite(prioriteChoisie);
         taches.add(nouvelleTache);
+        LOG.info("Tâche ajoutée avec succès. Identifiant : {}", nouvelleTache.getId());
 
         return nouvelleTache.getId();
     }
@@ -73,16 +79,18 @@ public class GestionnaireTaches {
         }
 
         if (tacheTrouvee == null) {
+            LOG.warn("Impossible de terminer la tâche : identifiant {} introuvable.", id);
             System.out.println("Erreur : aucune tache ne possede l'identifiant #" + id + ".");
             return;
         }
 
-        if (tacheTrouvee.isTerminee()) {
+        if (tacheTrouvee.getStatut() == Statut.TERMINEE) {
+            LOG.warn("La tâche {} est déjà terminée.", id);
             System.out.println("La tache #" + id + " est deja terminee.");
             return;
         }
 
-        tacheTrouvee.setTerminee(true);
+        tacheTrouvee.setStatut(Statut.TERMINEE);
         System.out.println("La tache #" + id + " a ete marquee comme terminee.");
     }
 
@@ -97,26 +105,29 @@ public class GestionnaireTaches {
         }
 
         if (tacheTrouvee == null) {
+            LOG.warn("Modification de priorité impossible : tâche {} introuvable.", id);
             System.out.println("Erreur : aucune tache ne possede l'identifiant #" + id + ".");
             return;
         }
 
-        if (priorite == null || !(priorite.equalsIgnoreCase("Basse") || priorite.equalsIgnoreCase("Normale")
-                || priorite.equalsIgnoreCase("Elevee"))) {
+        Priorite nouvellePriorite = null;
+
+        for (Priorite valeur : Priorite.values()) {
+            if (valeur.toString().equalsIgnoreCase(priorite)) {
+                nouvellePriorite = valeur;
+                break;
+            }
+        }
+
+        if (nouvellePriorite == null) {
+            LOG.warn("Priorité invalide saisie pour la tâche {} : {}", id, priorite);
             System.out.println("Erreur : priorite invalide. Choisissez Basse, Normale ou Elevee.");
             return;
         }
 
-        if (priorite.equalsIgnoreCase("Basse")) {
-            priorite = "Basse";
-        } else if (priorite.equalsIgnoreCase("Normale")) {
-            priorite = "Normale";
-        } else {
-            priorite = "Elevee";
-        }
-
-        tacheTrouvee.setPriorite(priorite);
-        System.out.println("La priorite de la tache #" + id + " a ete modifiee a " + priorite + ".");
+        tacheTrouvee.setPriorite(nouvellePriorite);
+        LOG.info("Priorité de la tâche {} modifiée : {}", id, nouvellePriorite);
+        System.out.println("La priorite de la tache #" + id + " a ete modifiee a " + nouvellePriorite + ".");
     }
 
     public void gererEcheance(int id, String date) {
@@ -130,33 +141,41 @@ public class GestionnaireTaches {
         }
 
         if (tacheTrouvee == null) {
+            LOG.warn("Gestion de l'échéance impossible : tâche {} introuvable.", id);
             System.out.println("Erreur : aucune tache ne possede l'identifiant #" + id + ".");
             return;
         }
 
         if (date != null && date.isEmpty()) {
             tacheTrouvee.setEcheance(null);
+            LOG.info("Échéance retirée pour la tâche {}.", id);
             System.out.println("L'echeance de la tache #" + id + " a ete retiree.");
             return;
         }
 
         if (date == null || !date.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            LOG.warn("Format de date invalide pour la tâche {} : {}", id, date);
             System.out.println("Erreur : la date doit etre au format AAAA-MM-JJ.");
             return;
         }
 
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
+        DateTimeFormatter format = DateTimeFormatter
+                .ofPattern("uuuu-MM-dd")
+                .withResolverStyle(ResolverStyle.STRICT);
+
         LocalDate nouvelleDate;
 
         try {
             nouvelleDate = LocalDate.parse(date, format);
         } catch (DateTimeParseException e) {
+            LOG.warn("Date invalide pour la tâche {} : {}", id, date);
             System.out.println("Erreur : la date saisie est invalide.");
             return;
         }
 
         boolean avaitEcheance = tacheTrouvee.getEcheance() != null;
         tacheTrouvee.setEcheance(nouvelleDate);
+        LOG.info("Échéance définie pour la tâche {} : {}", id, nouvelleDate);
 
         if (avaitEcheance) {
             System.out.println("L'echeance de la tache #" + id + " a ete modifiee au " + nouvelleDate + ".");
@@ -166,71 +185,21 @@ public class GestionnaireTaches {
     }
 
     public void sauvegarder() {
-        java.io.File dossier = new java.io.File("data");
-        if (!dossier.exists())
-            dossier.mkdirs();
-
-        try (java.io.PrintWriter writer = new java.io.PrintWriter("data/taches.csv")) {
-            for (Tache tache : taches) {
-                String echeance = (tache.getEcheance() == null) ? "" : tache.getEcheance().toString();
-                writer.println(tache.getId() + ";" + tache.getTitre() + ";" + tache.getPriorite() + ";" + echeance + ";"
-                        + tache.isTerminee());
-            }
-            System.out.println("Sauvegarde reussie : " + taches.size() + " tache(s).");
-        } catch (java.io.IOException e) {
-            System.out.println("Echec de la sauvegarde : " + e.getMessage());
-        }
+        PersistanceTaches.sauvegarder(taches);
     }
 
     public void recharger() {
-        java.io.File fichier = new java.io.File("data/taches.csv");
-        if (!fichier.exists()) {
-            System.out.println("Aucun fichier de donnees : demarrage avec une liste vide.");
-            return;
-        }
+        List<Tache> tachesChargees = PersistanceTaches.charger();
+        this.taches.clear();
+        this.taches.addAll(tachesChargees);
 
-        taches.clear();
         int identifiantMaximum = 0;
-
-        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(fichier))) {
-            String ligne;
-            while ((ligne = reader.readLine()) != null) {
-                ligne = ligne.trim();
-                if (ligne.isEmpty())
-                    continue;
-
-                String[] colonnes = ligne.split(";", -1);
-                if (colonnes.length < 5) {
-                    System.out.println("Ligne ignoree (format invalide) : " + ligne);
-                    continue;
-                }
-
-                int identifiant = Integer.parseInt(colonnes[0]);
-                String titre = colonnes[1];
-                String priorite = colonnes[2];
-                String echeanceTexte = colonnes[3];
-                boolean terminee = Boolean.parseBoolean(colonnes[4]);
-
-                Tache tache = new Tache(identifiant, titre);
-                tache.setPriorite(priorite);
-                if (!echeanceTexte.isEmpty()) {
-                    tache.setEcheance(java.time.LocalDate.parse(echeanceTexte));
-                }
-                tache.setTerminee(terminee);
-                taches.add(tache);
-
-                if (identifiant > identifiantMaximum) {
-                    identifiantMaximum = identifiant;
-                }
+        for (Tache t : this.taches) {
+            if (t.getId() > identifiantMaximum) {
+                identifiantMaximum = t.getId();
             }
-
-            prochainId = identifiantMaximum + 1;
-            System.out.println("Donnees rechargees : " + taches.size() + " tache(s).");
-        } catch (Exception e) {
-            System.out.println("Fichier illisible : " + e.getMessage());
-            taches.clear();
-            prochainId = 1;
         }
+        this.prochainId = identifiantMaximum + 1;
     }
 
     public List<Tache> getTaches() {

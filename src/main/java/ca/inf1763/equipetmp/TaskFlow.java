@@ -1,62 +1,74 @@
 package ca.inf1763.equipetmp;
 
 import java.util.Scanner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class TaskFlow {
+private static final Logger LOG = LoggerFactory.getLogger(TaskFlow.class);
     private static final GestionnaireTaches gestionnaire = new GestionnaireTaches();
     private static final Scanner scanner = new Scanner(System.in);
 
-    public static void main(String[] args) {
-        try {
-            gestionnaire.recharger();
-        } catch (Exception e) {
-            System.out.println("Erreur lors du chargement : " + e.getMessage());
-        }
+public static void main(String[] args) {
+    LOG.info("Démarrage de TaskFlow.");
 
-        boolean continuer = true;
-        while (continuer) {
-            afficherMenu();
-            String choix = scanner.nextLine().trim();
-
-            try {
-                switch (choix) {
-                    case "1": 
-                        ajouterTache(); 
-                        break;
-                    case "2": 
-                        afficherTaches(); // Utilise la methode extraite par Aminata
-                        break;
-                    case "3": 
-                        marquerTerminee(); 
-                        break;
-                    case "4": 
-                        modifierPriorite(); 
-                        break;
-                    case "5": 
-                        gererEcheance(); 
-                        break;
-                    case "6": 
-                        gestionnaire.sauvegarder(); 
-                        break;
-                    case "7": 
-                        exporterExcel(); // Methode de Fatima
-                        break;
-                    case "0":
-                        continuer = false;
-                        System.out.println("Merci d'avoir utilise TaskFlow. Au revoir !");
-                        break;
-                    default:
-                        System.out.println("Choix invalide.");
-                }
-            } catch (NumberFormatException e) {
-                System.out.println("Erreur : l'identifiant doit etre un nombre.");
-            } catch (Exception e) {
-                System.out.println("Une erreur est survenue : " + e.getMessage());
-            }
-        }
-        scanner.close();
-        System.out.println("Merci d'avoir utilise TaskFlow. Au revoir !");
+    try {
+        gestionnaire.recharger();
+    } catch (Exception e) {
+        LOG.error("Erreur lors du chargement des tâches.", e);
+        System.out.println("Erreur lors du chargement : " + e.getMessage());
     }
+
+    boolean continuer = true;
+
+    while (continuer) {
+        afficherMenu();
+        String choix = scanner.nextLine().trim();
+
+        try {
+            switch (choix) {
+                case "1":
+                    ajouterTache();
+                    break;
+                case "2":
+                    afficherTaches();
+                    break;
+                case "3":
+                    marquerTerminee();
+                    break;
+                case "4":
+                    modifierPriorite();
+                    break;
+                case "5":
+                    gererEcheance();
+                    break;
+                case "6":
+                    gestionnaire.sauvegarder();
+                    break;
+                case "7":
+                    exporterExcel();
+                    break;
+                case "0":
+                    LOG.info("Fermeture demandée par l'utilisateur.");
+                    continuer = false;
+                    break;
+                default:
+                    LOG.warn("Choix de menu invalide : {}", choix);
+                    System.out.println("Choix invalide.");
+            }
+        } catch (NumberFormatException e) {
+            LOG.warn("Identifiant saisi invalide.", e);
+            System.out.println("Erreur : l'identifiant doit etre un nombre.");
+        } catch (Exception e) {
+            LOG.error("Une erreur est survenue pendant l'exécution.", e);
+            System.out.println("Une erreur est survenue : " + e.getMessage());
+        }
+    }
+
+    scanner.close();
+    LOG.info("TaskFlow est arrêté.");
+    System.out.println("Merci d'avoir utilise TaskFlow. Au revoir !");
+}
 
     private static void afficherMenu() {
         System.out.println("\n========== MENU TASKFLOW ==========");
@@ -74,14 +86,16 @@ public class TaskFlow {
     private static void ajouterTache() {
         System.out.print("Titre de la tache : ");
         String titre = scanner.nextLine().trim();
-        
+
         System.out.print("Priorite (Basse/Normale/Elevee) [Normale] : ");
         String priorite = scanner.nextLine().trim();
-
+        
+        // Si l'utilisateur appuie sur Entrée sans rien écrire, on met "Normale"
         if (priorite.isEmpty()) {
             priorite = "Normale";
         }
 
+        // On ajoute la tâche une seule fois et on récupère son ID
         int id = gestionnaire.ajouterTache(titre, priorite);
         System.out.println("Tache ajoutee avec succes. Identifiant : #" + id);
 
@@ -130,6 +144,7 @@ public class TaskFlow {
             chemin = "taches.xlsx";
         }
 
+        LOG.info("Export Excel demandé vers : {}", chemin);
         ExportateurExcel.exporter(gestionnaire.getTaches(), chemin);
     }
 }

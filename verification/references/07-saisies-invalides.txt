@@ -1,82 +1,90 @@
-Aucun fichier de données : démarrage avec une liste vide.
+Aucun fichier de donnees : demarrage avec une liste vide.
 
-=== MENU TASKFLOW ===
-1. Ajouter une tâche
-2. Afficher les tâches
-3. Marquer comme terminée
-4. Modifier la priorité
-5. Gérer l'échéance
-6. Sauvegarder
+========== MENU TASKFLOW ==========
+1. Ajouter une tache
+2. Afficher les taches
+3. Marquer une tache comme terminee
+4. Modifier la priorite d'une tache
+5. Gerer l'echeance d'une tache
+6. Sauvegarder les taches
+7. Exporter les taches vers Excel
 0. Quitter
-Votre choix : Titre : Priorité (Basse/Normale/Élevée) [Normale] : Erreur : Le titre est obligatoire et ne peut pas être vide.
+Votre choix : Titre de la tache : Priorite (Basse/Normale/Elevee) [Normale] : Une erreur est survenue : Le titre est obligatoire et ne peut pas etre vide.
 
-=== MENU TASKFLOW ===
-1. Ajouter une tâche
-2. Afficher les tâches
-3. Marquer comme terminée
-4. Modifier la priorité
-5. Gérer l'échéance
-6. Sauvegarder
+========== MENU TASKFLOW ==========
+1. Ajouter une tache
+2. Afficher les taches
+3. Marquer une tache comme terminee
+4. Modifier la priorite d'une tache
+5. Gerer l'echeance d'une tache
+6. Sauvegarder les taches
+7. Exporter les taches vers Excel
 0. Quitter
-Votre choix : Titre : Priorité (Basse/Normale/Élevée) [Normale] : Erreur : Priorité invalide. Choisissez Basse, Normale ou Elevee.
+Votre choix : Titre de la tache : Priorite (Basse/Normale/Elevee) [Normale] : Une erreur est survenue : Priorite invalide. Choisissez Basse, Normale ou Elevee.
 
-=== MENU TASKFLOW ===
-1. Ajouter une tâche
-2. Afficher les tâches
-3. Marquer comme terminée
-4. Modifier la priorité
-5. Gérer l'échéance
-6. Sauvegarder
+========== MENU TASKFLOW ==========
+1. Ajouter une tache
+2. Afficher les taches
+3. Marquer une tache comme terminee
+4. Modifier la priorite d'une tache
+5. Gerer l'echeance d'une tache
+6. Sauvegarder les taches
+7. Exporter les taches vers Excel
 0. Quitter
-Votre choix : Titre : Priorité (Basse/Normale/Élevée) [Normale] : Tâche ajoutée avec l'identifiant #1
+Votre choix : Titre de la tache : Priorite (Basse/Normale/Elevee) [Normale] : Tache ajoutee avec succes. Identifiant : #1
+Echeance (AAAA-MM-JJ, vide pour ignorer) : 
+========== MENU TASKFLOW ==========
+1. Ajouter une tache
+2. Afficher les taches
+3. Marquer une tache comme terminee
+4. Modifier la priorite d'une tache
+5. Gerer l'echeance d'une tache
+6. Sauvegarder les taches
+7. Exporter les taches vers Excel
+0. Quitter
+Votre choix : Identifiant de la tache : Erreur : aucune tache ne possede l'identifiant #99.
 
-=== MENU TASKFLOW ===
-1. Ajouter une tâche
-2. Afficher les tâches
-3. Marquer comme terminée
-4. Modifier la priorité
-5. Gérer l'échéance
-6. Sauvegarder
+========== MENU TASKFLOW ==========
+1. Ajouter une tache
+2. Afficher les taches
+3. Marquer une tache comme terminee
+4. Modifier la priorite d'une tache
+5. Gerer l'echeance d'une tache
+6. Sauvegarder les taches
+7. Exporter les taches vers Excel
 0. Quitter
-Votre choix : Identifiant : Erreur : aucune tâche ne possède l'identifiant #99.
+Votre choix : Identifiant de la tache : Nouvelle priorite (Basse/Normale/Elevee) : Erreur : priorite invalide. Choisissez Basse, Normale ou Elevee.
 
-=== MENU TASKFLOW ===
-1. Ajouter une tâche
-2. Afficher les tâches
-3. Marquer comme terminée
-4. Modifier la priorité
-5. Gérer l'échéance
-6. Sauvegarder
+========== MENU TASKFLOW ==========
+1. Ajouter une tache
+2. Afficher les taches
+3. Marquer une tache comme terminee
+4. Modifier la priorite d'une tache
+5. Gerer l'echeance d'une tache
+6. Sauvegarder les taches
+7. Exporter les taches vers Excel
 0. Quitter
-Votre choix : Identifiant : Nouvelle priorité (Basse/Normale/Élevée) : Erreur : priorité invalide. Choisissez Basse, Normale ou Élevée.
+Votre choix : Identifiant de la tache : Date (AAAA-MM-JJ, vide pour retirer l'echeance) : Erreur : la date saisie est invalide.
 
-=== MENU TASKFLOW ===
-1. Ajouter une tâche
-2. Afficher les tâches
-3. Marquer comme terminée
-4. Modifier la priorité
-5. Gérer l'échéance
-6. Sauvegarder
+========== MENU TASKFLOW ==========
+1. Ajouter une tache
+2. Afficher les taches
+3. Marquer une tache comme terminee
+4. Modifier la priorite d'une tache
+5. Gerer l'echeance d'une tache
+6. Sauvegarder les taches
+7. Exporter les taches vers Excel
 0. Quitter
-Votre choix : Identifiant : Date (AAAA-MM-JJ, vide pour retirer) : Erreur : la date saisie est invalide.
+Votre choix : Liste des taches :
+#1 | Verifier le serveur | Normale | aucune | A faire
 
-=== MENU TASKFLOW ===
-1. Ajouter une tâche
-2. Afficher les tâches
-3. Marquer comme terminée
-4. Modifier la priorité
-5. Gérer l'échéance
-6. Sauvegarder
+========== MENU TASKFLOW ==========
+1. Ajouter une tache
+2. Afficher les taches
+3. Marquer une tache comme terminee
+4. Modifier la priorite d'une tache
+5. Gerer l'echeance d'une tache
+6. Sauvegarder les taches
+7. Exporter les taches vers Excel
 0. Quitter
-Votre choix : Liste des tâches :
-#1 | Verifier le serveur | Normale | aucune | À faire
-
-=== MENU TASKFLOW ===
-1. Ajouter une tâche
-2. Afficher les tâches
-3. Marquer comme terminée
-4. Modifier la priorité
-5. Gérer l'échéance
-6. Sauvegarder
-0. Quitter
-Votre choix : Au revoir !
+Votre choix : Merci d'avoir utilise TaskFlow. Au revoir !

@@ -1,31 +1,34 @@
-Aucun fichier de données : démarrage avec une liste vide.
+Aucun fichier de donnees : demarrage avec une liste vide.
 
-=== MENU TASKFLOW ===
-1. Ajouter une tâche
-2. Afficher les tâches
-3. Marquer comme terminée
-4. Modifier la priorité
-5. Gérer l'échéance
-6. Sauvegarder
+========== MENU TASKFLOW ==========
+1. Ajouter une tache
+2. Afficher les taches
+3. Marquer une tache comme terminee
+4. Modifier la priorite d'une tache
+5. Gerer l'echeance d'une tache
+6. Sauvegarder les taches
+7. Exporter les taches vers Excel
 0. Quitter
-Votre choix : Titre : Priorité (Basse/Normale/Élevée) [Normale] : Tâche ajoutée avec l'identifiant #1
+Votre choix : Titre de la tache : Priorite (Basse/Normale/Elevee) [Normale] : Tache ajoutee avec succes. Identifiant : #1
+Echeance (AAAA-MM-JJ, vide pour ignorer) : 
+========== MENU TASKFLOW ==========
+1. Ajouter une tache
+2. Afficher les taches
+3. Marquer une tache comme terminee
+4. Modifier la priorite d'une tache
+5. Gerer l'echeance d'une tache
+6. Sauvegarder les taches
+7. Exporter les taches vers Excel
+0. Quitter
+Votre choix : Sauvegarde reussie : 1 tache(s).
 
-=== MENU TASKFLOW ===
-1. Ajouter une tâche
-2. Afficher les tâches
-3. Marquer comme terminée
-4. Modifier la priorité
-5. Gérer l'échéance
-6. Sauvegarder
+========== MENU TASKFLOW ==========
+1. Ajouter une tache
+2. Afficher les taches
+3. Marquer une tache comme terminee
+4. Modifier la priorite d'une tache
+5. Gerer l'echeance d'une tache
+6. Sauvegarder les taches
+7. Exporter les taches vers Excel
 0. Quitter
-Votre choix : Sauvegarde réussie : 1 tâche(s).
-
-=== MENU TASKFLOW ===
-1. Ajouter une tâche
-2. Afficher les tâches
-3. Marquer comme terminée
-4. Modifier la priorité
-5. Gérer l'échéance
-6. Sauvegarder
-0. Quitter
-Votre choix : Au revoir !
+Votre choix : Merci d'avoir utilise TaskFlow. Au revoir !

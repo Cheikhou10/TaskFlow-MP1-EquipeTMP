@@ -24,7 +24,7 @@ for SCENARIO in "$BASE"/scenarios-maven/*.txt; do
     java -Dstdout.encoding=UTF-8 -jar "$JAR" \
         < "$SCENARIO" > "$NOM"
 
-    if diff -u "$BASE/references/$NOM" "$NOM"; then
+    if diff --strip-trailing-cr -u "$BASE/references/$NOM" "$NOM"; then
         echo "[OK] $NOM"
     else
         echo "[ECHEC] $NOM"
@@ -37,7 +37,7 @@ for SCENARIO in "$BASE"/scenarios-maven/*.txt; do
         java -Dstdout.encoding=UTF-8 -jar "$JAR" \
             < "$BASE/scenarios-maven/$NOM" > "$NOM"
 
-        if diff -u "$BASE/references/$NOM" "$NOM"; then
+        if diff --strip-trailing-cr -u "$BASE/references/$NOM" "$NOM"; then
             echo "[OK] $NOM"
         else
             echo "[ECHEC] $NOM"

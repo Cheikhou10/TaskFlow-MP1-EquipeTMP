@@ -3,7 +3,7 @@ set -euo pipefail
 
 BASE="$(cd "$(dirname "$0")" && pwd)"
 PROJET="$(dirname "$BASE")"
-JAR="$PROJET/target/taskflow-1.1.0-SNAPSHOT-all.jar"
+JAR="$PROJET/target/taskflow-1.1.0-all.jar"
 
 EXECUTION="$(mktemp -d)"
 trap 'rm -rf "$EXECUTION"' EXIT

@@ -1,13 +1,17 @@
+# Fichiers compilés
 *.class
 out/
+target/
+
+# Secrets et configurations locales
 .env
 
-src/GestionnaireTaches.sauvegarde.txt
+# Fichiers de sauvegarde et données générées
 data/
+src/GestionnaireTaches.sauvegarde.txt
+logs/
 target/logs/
-logs/
-logs/
 
-logs/
-
-target/
+# Fichiers générés par l'application
+*.xlsx
+taches.xlsx

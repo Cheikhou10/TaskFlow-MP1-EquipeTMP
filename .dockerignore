@@ -1,0 +1,12 @@
+.git
+.github
+.idea
+.vscode
+target
+out
+data
+exports
+logs
+.env
+pom.xml.bak
+*.xlsx

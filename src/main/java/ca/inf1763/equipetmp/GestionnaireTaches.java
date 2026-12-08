@@ -16,12 +16,9 @@ public class GestionnaireTaches {
     private int prochainId = 1;
 
     public int ajouterTache(String titre, String priorite) {
-        if (titre == null || titre.trim().isEmpty()) {
 if (titre == null || titre.trim().isEmpty()) {
     LOG.warn("Tentative d'ajout d'une tâche sans titre.");
-    throw new IllegalArgumentException("Le titre est obligatoire et ne peut pas etre vide.");
-}
-            throw new IllegalArgumentException("Le titre est obligatoire et ne peut pas etre vide.");
+         throw new IllegalArgumentException("Le titre est obligatoire et ne peut pas etre vide.");
         }
         titre = titre.trim();
 
@@ -81,23 +78,19 @@ LOG.info("Tâche ajoutée avec succès. Identifiant : {}", nouvelleTache.getId()
         }
 
         if (tacheTrouvee == null) {
-if (tacheTrouvee == null) {
     LOG.warn("Impossible de terminer la tâche : identifiant {} introuvable.", id);
     System.out.println("Erreur : aucune tache ne possede l'identifiant #" + id + ".");
     return;
 }
-            System.out.println("Erreur : aucune tache ne possede l'identifiant #" + id + ".");
-            return;
-        }
+  if (tacheTrouvee.isTerminee()) {
+    LOG.warn("La tâche {} est déjà terminée.", id);
+    System.out.println("La tache #" + id + " est deja terminee.");
+    return;
+}
 
-        if (tacheTrouvee.isTerminee()) {
-            System.out.println("La tache #" + id + " est deja terminee.");
-            return;
-        }
-
-        tacheTrouvee.setTerminee(true);
-LOG.warn("La tâche {} est déjà terminée.", id);
-        System.out.println("La tache #" + id + " a ete marquee comme terminee.");
+tacheTrouvee.setTerminee(true);
+LOG.info("La tâche {} a été marquée comme terminée.", id);
+System.out.println("La tache #" + id + " a ete marquee comme terminee.");
     }
 
     public void modifierPriorite(int id, String priorite) {

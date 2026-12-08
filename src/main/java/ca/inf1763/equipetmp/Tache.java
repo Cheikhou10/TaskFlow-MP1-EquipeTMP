@@ -49,10 +49,21 @@ public class Tache {
         this.terminee = terminee;
     }
 
+    /**
+     * Vérifie si la tâche est en retard à une date donnée.
+     * Une tâche terminée ou sans échéance n'est pas en retard.
+     */
+    public boolean estEnRetard(LocalDate dateReference) {
+        return !terminee
+                && echeance != null
+                && echeance.isBefore(dateReference);
+    }
+
     @Override
     public String toString() {
         String echeanceTexte = (echeance == null) ? "aucune" : echeance.toString();
         String statut = terminee ? "Terminee" : "A faire";
-        return "#" + id + " | " + titre + " | " + priorite + " | " + echeanceTexte + " | " + statut;
+        return "#" + id + " | " + titre + " | " + priorite + " | "
+                + echeanceTexte + " | " + statut;
     }
 }

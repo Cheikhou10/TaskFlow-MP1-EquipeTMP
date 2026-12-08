@@ -14,4 +14,4 @@ target/logs/
 
 # Fichiers générés par l'application
 *.xlsx
-taches.xlsx
+taches.xlsxexports/

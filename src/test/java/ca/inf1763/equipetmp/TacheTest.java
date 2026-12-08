@@ -29,7 +29,7 @@ class TacheTest {
     @Test
     @DisplayName("Une nouvelle tâche possède la priorité normale")
     void testPrioriteParDefaut() {
-        assertEquals("Normale", tache.getPriorite());
+        assertEquals(Priorite.NORMALE, tache.getPriorite());
     }
 
     @Test
@@ -47,9 +47,9 @@ class TacheTest {
     @Test
     @DisplayName("La priorité peut être modifiée")
     void testModifierPriorite() {
-        tache.setPriorite("Élevée");
+        tache.setPriorite(Priorite.ELEVEE);
 
-        assertEquals("Élevée", tache.getPriorite());
+        assertEquals(Priorite.ELEVEE, tache.getPriorite());
     }
 
     @Test

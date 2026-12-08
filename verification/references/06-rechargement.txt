@@ -1,0 +1,24 @@
+Donnees rechargees : 1 tache(s).
+
+========== MENU TASKFLOW ==========
+1. Ajouter une tache
+2. Afficher les taches
+3. Marquer une tache comme terminee
+4. Modifier la priorite d'une tache
+5. Gerer l'echeance d'une tache
+6. Sauvegarder les taches
+7. Exporter les taches vers Excel
+0. Quitter
+Votre choix : Liste des taches :
+#1 | Verifier le serveur | Basse | aucune | A faire
+
+========== MENU TASKFLOW ==========
+1. Ajouter une tache
+2. Afficher les taches
+3. Marquer une tache comme terminee
+4. Modifier la priorite d'une tache
+5. Gerer l'echeance d'une tache
+6. Sauvegarder les taches
+7. Exporter les taches vers Excel
+0. Quitter
+Votre choix : Merci d'avoir utilise TaskFlow. Au revoir !

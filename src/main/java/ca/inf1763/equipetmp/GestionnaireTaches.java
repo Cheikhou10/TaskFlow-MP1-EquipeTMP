@@ -16,42 +16,43 @@ public class GestionnaireTaches {
     private int prochainId = 1;
 
     public int ajouterTache(String titre, String priorite) {
-if (titre == null || titre.trim().isEmpty()) {
-    LOG.warn("Tentative d'ajout d'une tâche sans titre.");
-         throw new IllegalArgumentException("Le titre est obligatoire et ne peut pas etre vide.");
+        if (titre == null || titre.trim().isEmpty()) {
+            LOG.warn("Tentative d'ajout d'une tâche sans titre.");
+            throw new IllegalArgumentException("Le titre est obligatoire et ne peut pas etre vide.");
         }
         titre = titre.trim();
 
-        if (priorite == null || priorite.trim().isEmpty()) {
-            priorite = "Normale";
+        Priorite prioriteChoisie = Priorite.NORMALE;
+
+        if (priorite != null && !priorite.trim().isEmpty()) {
+            String prioriteNormalisee = priorite.trim().toLowerCase(Locale.ROOT);
+            prioriteNormalisee = prioriteNormalisee
+                    .replace("é", "e")
+                    .replace("è", "e")
+                    .replace("ê", "e")
+                    .replace("ë", "e");
+
+            switch (prioriteNormalisee) {
+                case "basse":
+                    prioriteChoisie = Priorite.BASSE;
+                    break;
+                case "normale":
+                    prioriteChoisie = Priorite.NORMALE;
+                    break;
+                case "elevee":
+                case "haute":
+                    prioriteChoisie = Priorite.ELEVEE;
+                    break;
+                default:
+                    LOG.warn("Tentative d'ajout avec une priorité invalide : {}", priorite);
+                    throw new IllegalArgumentException("Priorite invalide. Choisissez Basse, Normale ou Elevee.");
+            }
         }
 
-        String prioriteNormalisee = priorite.trim().toLowerCase(Locale.ROOT);
-        prioriteNormalisee = prioriteNormalisee
-                .replace("é", "e")
-                .replace("è", "e")
-                .replace("ê", "e")
-                .replace("ë", "e");
-
-        switch (prioriteNormalisee) {
-            case "basse":
-                priorite = "Basse";
-                break;
-            case "normale":
-                priorite = "Normale";
-                break;
-            case "elevee":
-            case "haute":
-                priorite = "Elevee";
-                break;
-            default:
-    LOG.warn("Tentative d'ajout avec une priorité invalide : {}", priorite);
-    throw new IllegalArgumentException("Priorite invalide. Choisissez Basse, Normale ou Elevee.");        }
-
         Tache nouvelleTache = new Tache(prochainId++, titre);
-        nouvelleTache.setPriorite(priorite);
+        nouvelleTache.setPriorite(prioriteChoisie);
         taches.add(nouvelleTache);
-LOG.info("Tâche ajoutée avec succès. Identifiant : {}", nouvelleTache.getId());
+        LOG.info("Tâche ajoutée avec succès. Identifiant : {}", nouvelleTache.getId());
 
         return nouvelleTache.getId();
     }
@@ -78,23 +79,25 @@ LOG.info("Tâche ajoutée avec succès. Identifiant : {}", nouvelleTache.getId()
         }
 
         if (tacheTrouvee == null) {
-    LOG.warn("Impossible de terminer la tâche : identifiant {} introuvable.", id);
-    System.out.println("Erreur : aucune tache ne possede l'identifiant #" + id + ".");
-    return;
-}
-  if (tacheTrouvee.isTerminee()) {
-    LOG.warn("La tâche {} est déjà terminée.", id);
-    System.out.println("La tache #" + id + " est deja terminee.");
-    return;
-}
+            LOG.warn("Impossible de terminer la tâche : identifiant {} introuvable.", id);
+            System.out.println("Erreur : aucune tache ne possede l'identifiant #" + id + ".");
+            return;
+        }
 
-tacheTrouvee.setTerminee(true);
-LOG.info("La tâche {} a été marquée comme terminée.", id);
-System.out.println("La tache #" + id + " a ete marquee comme terminee.");
+        if (tacheTrouvee.getStatut() == Statut.TERMINEE) {
+            LOG.warn("La tâche {} est déjà terminée.", id);
+            System.out.println("La tache #" + id + " est deja terminee.");
+            return;
+        }
+
+        tacheTrouvee.setStatut(Statut.TERMINEE);
+        LOG.info("La tâche {} a été marquée comme terminée.", id);
+        System.out.println("La tache #" + id + " a ete marquee comme terminee.");
     }
 
     public void modifierPriorite(int id, String priorite) {
         Tache tacheTrouvee = null;
+
         for (Tache tache : taches) {
             if (tache.getId() == id) {
                 tacheTrouvee = tache;
@@ -103,30 +106,29 @@ System.out.println("La tache #" + id + " a ete marquee comme terminee.");
         }
 
         if (tacheTrouvee == null) {
-LOG.warn("Modification de priorité impossible : tâche {} introuvable.", id);
+            LOG.warn("Modification de priorité impossible : tâche {} introuvable.", id);
             System.out.println("Erreur : aucune tache ne possede l'identifiant #" + id + ".");
             return;
         }
 
-        if (priorite == null || !(priorite.equalsIgnoreCase("Basse") || priorite.equalsIgnoreCase("Normale")
-                || priorite.equalsIgnoreCase("Elevee"))) {
-LOG.warn("Priorité invalide saisie pour la tâche {} : {}", id, priorite);
+        Priorite nouvellePriorite = null;
+
+        for (Priorite valeur : Priorite.values()) {
+            if (valeur.toString().equalsIgnoreCase(priorite)) {
+                nouvellePriorite = valeur;
+                break;
+            }
+        }
+
+        if (nouvellePriorite == null) {
+            LOG.warn("Priorité invalide saisie pour la tâche {} : {}", id, priorite);
             System.out.println("Erreur : priorite invalide. Choisissez Basse, Normale ou Elevee.");
             return;
         }
 
-        if (priorite.equalsIgnoreCase("Basse")) {
-            priorite = "Basse";
-        } else if (priorite.equalsIgnoreCase("Normale")) {
-            priorite = "Normale";
-        } else {
-            priorite = "Elevee";
-        }
-
-        tacheTrouvee.setPriorite(priorite);
-LOG.info("Priorité de la tâche {} modifiée : {}", id, priorite);
-
-        System.out.println("La priorite de la tache #" + id + " a ete modifiee a " + priorite + ".");
+        tacheTrouvee.setPriorite(nouvellePriorite);
+        LOG.info("Priorité de la tâche {} modifiée : {}", id, nouvellePriorite);
+        System.out.println("La priorite de la tache #" + id + " a ete modifiee a " + nouvellePriorite + ".");
     }
 
     public void gererEcheance(int id, String date) {
@@ -140,20 +142,20 @@ LOG.info("Priorité de la tâche {} modifiée : {}", id, priorite);
         }
 
         if (tacheTrouvee == null) {
-LOG.warn("Gestion de l'échéance impossible : tâche {} introuvable.", id);
+            LOG.warn("Gestion de l'échéance impossible : tâche {} introuvable.", id);
             System.out.println("Erreur : aucune tache ne possede l'identifiant #" + id + ".");
             return;
         }
 
         if (date != null && date.isEmpty()) {
             tacheTrouvee.setEcheance(null);
-LOG.info("Échéance retirée pour la tâche {}.", id);
+            LOG.info("Échéance retirée pour la tâche {}.", id);
             System.out.println("L'echeance de la tache #" + id + " a ete retiree.");
             return;
         }
 
         if (date == null || !date.matches("\\d{4}-\\d{2}-\\d{2}")) {
-LOG.warn("Format de date invalide pour la tâche {} : {}", id, date);
+            LOG.warn("Format de date invalide pour la tâche {} : {}", id, date);
             System.out.println("Erreur : la date doit etre au format AAAA-MM-JJ.");
             return;
         }
@@ -167,14 +169,14 @@ LOG.warn("Format de date invalide pour la tâche {} : {}", id, date);
         try {
             nouvelleDate = LocalDate.parse(date, format);
         } catch (DateTimeParseException e) {
-LOG.warn("Date invalide pour la tâche {} : {}", id, date);
+            LOG.warn("Date invalide pour la tâche {} : {}", id, date);
             System.out.println("Erreur : la date saisie est invalide.");
             return;
         }
 
         boolean avaitEcheance = tacheTrouvee.getEcheance() != null;
         tacheTrouvee.setEcheance(nouvelleDate);
-LOG.info("Échéance définie pour la tâche {} : {}", id, nouvelleDate);
+        LOG.info("Échéance définie pour la tâche {} : {}", id, nouvelleDate);
 
         if (avaitEcheance) {
             System.out.println("L'echeance de la tache #" + id + " a ete modifiee au " + nouvelleDate + ".");
@@ -183,12 +185,10 @@ LOG.info("Échéance définie pour la tâche {} : {}", id, nouvelleDate);
         }
     }
 
-    // Refactoring A.6 : On délègue la sauvegarde à la classe PersistanceTaches
     public void sauvegarder() {
         PersistanceTaches.sauvegarder(taches);
     }
 
-    // Refactoring A.6 : On délègue le chargement à la classe PersistanceTaches
     public void recharger() {
         List<Tache> tachesChargees = PersistanceTaches.charger();
         this.taches.clear();

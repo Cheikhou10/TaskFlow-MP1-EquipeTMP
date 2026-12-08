@@ -10,14 +10,13 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
+import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class PersistanceTaches {
     private static final Logger LOG = LoggerFactory.getLogger(PersistanceTaches.class);
 
-    private static final String DOSSIER_DATA = "data";
     private static final String FICHIER_CSV = "data/taches.csv";
 
     // Sauvegarde normale utilisée par l'application.
@@ -97,27 +96,42 @@ public class PersistanceTaches {
                     continue;
                 }
 
-                int identifiant = Integer.parseInt(colonnes[0]);
-                String titre = colonnes[1];
-                String priorite = colonnes[2];
-                String echeanceTexte = colonnes[3];
-                boolean terminee = Boolean.parseBoolean(colonnes[4]);
+                try {
+                    int identifiant = Integer.parseInt(colonnes[0].trim());
+                    String titre = colonnes[1];
 
-                Tache tache = new Tache(identifiant, titre);
-                tache.setPriorite(priorite);
+                    String prioriteTexte = colonnes[2].trim()
+                            .toUpperCase(Locale.ROOT)
+                            .replace("É", "E")
+                            .replace("È", "E")
+                            .replace("Ê", "E")
+                            .replace("Ë", "E");
 
-                if (!echeanceTexte.isEmpty()) {
-                    tache.setEcheance(LocalDate.parse(echeanceTexte));
+                    Priorite priorite = Priorite.valueOf(prioriteTexte);
+
+                    String echeanceTexte = colonnes[3].trim();
+                    boolean terminee = Boolean.parseBoolean(colonnes[4].trim());
+
+                    Tache tache = new Tache(identifiant, titre);
+                    tache.setPriorite(priorite);
+
+                    if (!echeanceTexte.isEmpty()) {
+                        tache.setEcheance(LocalDate.parse(echeanceTexte));
+                    }
+
+                    tache.setTerminee(terminee);
+                    taches.add(tache);
+
+                } catch (IllegalArgumentException e) {
+                    LOG.warn("Ligne ignorée car elle contient des données invalides : {}", ligne);
+                    System.out.println("Ligne ignoree (donnees invalides) : " + ligne);
                 }
-
-                tache.setTerminee(terminee);
-                taches.add(tache);
             }
 
             System.out.println("Donnees rechargees : " + taches.size() + " tache(s).");
             LOG.info("Chargement réussi : {} tâche(s).", taches.size());
 
-        } catch (Exception e) {
+        } catch (IOException e) {
             LOG.error("Impossible de lire le fichier de données.", e);
             System.out.println("Fichier illisible : " + e.getMessage());
         }

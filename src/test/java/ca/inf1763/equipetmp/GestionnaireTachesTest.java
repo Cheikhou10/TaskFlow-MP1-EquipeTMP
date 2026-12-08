@@ -60,22 +60,22 @@ class GestionnaireTachesTest {
     void testPrioriteVide() {
         gestionnaire.ajouterTache("Tâche", " ");
 
-        assertEquals("Normale", gestionnaire.getTaches().get(0).getPriorite());
+        assertEquals(Priorite.NORMALE, gestionnaire.getTaches().get(0).getPriorite());
     }
 
     @ParameterizedTest
     @CsvSource({
-            "Basse, Basse",
-            "normale, Normale",
-            "Élevée, Elevee",
-            "elevee, Elevee",
-            "haute, Elevee"
+            "Basse, BASSE",
+            "normale, NORMALE",
+            "Élevée, ELEVEE",
+            "elevee, ELEVEE",
+            "haute, ELEVEE"
     })
     @DisplayName("Les priorités acceptées sont normalisées")
     void testPrioritesValides(String entree, String resultatAttendu) {
         gestionnaire.ajouterTache("Tâche", entree);
 
-        assertEquals(resultatAttendu, gestionnaire.getTaches().get(0).getPriorite());
+        assertEquals(Priorite.valueOf(resultatAttendu), gestionnaire.getTaches().get(0).getPriorite());
     }
 
     @Test
@@ -117,7 +117,7 @@ class GestionnaireTachesTest {
 
         gestionnaire.modifierPriorite(id, "Basse");
 
-        assertEquals("Basse", gestionnaire.getTaches().get(0).getPriorite());
+        assertEquals(Priorite.BASSE, gestionnaire.getTaches().get(0).getPriorite());
     }
 
     @Test
@@ -127,7 +127,7 @@ class GestionnaireTachesTest {
 
         gestionnaire.modifierPriorite(id, "Urgente");
 
-        assertEquals("Normale", gestionnaire.getTaches().get(0).getPriorite());
+        assertEquals(Priorite.NORMALE, gestionnaire.getTaches().get(0).getPriorite());
     }
 
     @Test
@@ -196,6 +196,6 @@ void nePasModifierPrioriteTacheInexistante() {
     gestionnaire.modifierPriorite(999, "Élevée");
 
     // Assert
-    assertEquals("Normale", gestionnaire.getTaches().get(0).getPriorite());
+    assertEquals(Priorite.NORMALE, gestionnaire.getTaches().get(0).getPriorite());
 }
 }

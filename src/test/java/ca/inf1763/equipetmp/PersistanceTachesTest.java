@@ -24,7 +24,7 @@ class PersistanceTachesTest {
         Path fichier = dossierTemporaire.resolve("taches.csv");
 
         Tache premiere = new Tache(1, "Réviser Java");
-        premiere.setPriorite("Élevée");
+        premiere.setPriorite(Priorite.ELEVEE);
         premiere.setEcheance(LocalDate.of(2026, 12, 15));
         premiere.setTerminee(true);
 
@@ -42,7 +42,7 @@ class PersistanceTachesTest {
         assertAll(
                 () -> assertEquals(1, tacheRechargee.getId()),
                 () -> assertEquals("Réviser Java", tacheRechargee.getTitre()),
-                () -> assertEquals("Élevée", tacheRechargee.getPriorite()),
+                () -> assertEquals(Priorite.ELEVEE, tacheRechargee.getPriorite()),
                 () -> assertEquals(LocalDate.of(2026, 12, 15), tacheRechargee.getEcheance()),
                 () -> assertTrue(tacheRechargee.isTerminee())
         );

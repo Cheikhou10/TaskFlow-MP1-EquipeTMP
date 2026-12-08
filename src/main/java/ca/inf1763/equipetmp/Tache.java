@@ -54,9 +54,17 @@ public class Tache {
     }
 
     public void setTerminee(boolean terminee) {
-        this.statut = terminee
-                ? Statut.TERMINEE
-                : Statut.A_FAIRE;
+        this.statut = terminee ? Statut.TERMINEE : Statut.A_FAIRE;
+    }
+
+    /**
+     * Vérifie si la tâche est en retard à une date donnée.
+     * Une tâche terminée ou sans échéance n'est pas en retard.
+     */
+    public boolean estEnRetard(LocalDate dateReference) {
+        return statut != Statut.TERMINEE
+                && echeance != null
+                && echeance.isBefore(dateReference);
     }
 
     @Override

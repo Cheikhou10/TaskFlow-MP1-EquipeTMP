@@ -91,6 +91,7 @@ public class GestionnaireTaches {
         }
 
         tacheTrouvee.setStatut(Statut.TERMINEE);
+        LOG.info("La tâche {} a été marquée comme terminée.", id);
         System.out.println("La tache #" + id + " a ete marquee comme terminee.");
     }
 

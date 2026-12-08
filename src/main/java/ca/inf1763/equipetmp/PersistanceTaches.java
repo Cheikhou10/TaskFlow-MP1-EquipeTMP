@@ -2,10 +2,12 @@
 package ca.inf1763.equipetmp;
 
 import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
+import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,34 +20,42 @@ public class PersistanceTaches {
 
     private static final String FICHIER_CSV = "data/taches.csv";
 
-    // Méthode conservée pour assurer la compatibilité avec le code existant.
+    // Sauvegarde normale utilisée par l'application.
     public static void sauvegarder(List<Tache> taches) {
-        sauvegarder(taches, FICHIER_CSV);
+        sauvegarder(taches, Paths.get(FICHIER_CSV));
     }
 
-    // Nouvelle méthode utilisant un chemin configurable.
+    // Compatibilité avec les méthodes utilisant un chemin String.
     public static void sauvegarder(List<Tache> taches, String chemin) {
-        File fichier = new File(chemin);
-        File dossier = fichier.getParentFile();
+        sauvegarder(taches, Paths.get(chemin));
+    }
 
-        if (dossier != null && !dossier.exists() && !dossier.mkdirs()) {
-            LOG.error("Impossible de créer le dossier de sauvegarde.");
-            System.out.println("Erreur : impossible de creer le dossier de sauvegarde.");
-            return;
-        }
+    // Sauvegarde dans un chemin fourni.
+    public static void sauvegarder(List<Tache> taches, Path fichier) {
+        try {
+            Path dossier = fichier.getParent();
 
-        try (PrintWriter writer = new PrintWriter(fichier)) {
-            for (Tache tache : taches) {
-                String echeance = (tache.getEcheance() == null)
-                        ? ""
-                        : tache.getEcheance().toString();
+            if (dossier != null) {
+                Files.createDirectories(dossier);
+            }
 
-                writer.println(
-                        tache.getId() + ";" +
-                        tache.getTitre() + ";" +
-                        tache.getPriorite().toString() + ";" +
-                        echeance + ";" +
-                        tache.isTerminee());
+            try (BufferedWriter writer =
+                    Files.newBufferedWriter(fichier, StandardCharsets.UTF_8)) {
+
+                for (Tache tache : taches) {
+                    String echeance = (tache.getEcheance() == null)
+                            ? ""
+                            : tache.getEcheance().toString();
+
+                    writer.write(
+                            tache.getId() + ";"
+                            + tache.getTitre() + ";"
+                            + tache.getPriorite() + ";"
+                            + echeance + ";"
+                            + tache.isTerminee());
+
+                    writer.newLine();
+                }
             }
 
             System.out.println("Sauvegarde reussie : " + taches.size() + " tache(s).");
@@ -57,23 +67,29 @@ public class PersistanceTaches {
         }
     }
 
-    // Méthode conservée pour assurer la compatibilité avec le code existant.
+    // Chargement normal utilisé par l'application.
     public static List<Tache> charger() {
-        return charger(FICHIER_CSV);
+        return charger(Paths.get(FICHIER_CSV));
     }
 
-    // Nouvelle méthode utilisant un chemin configurable.
+    // Compatibilité avec les méthodes utilisant un chemin String.
     public static List<Tache> charger(String chemin) {
-        List<Tache> taches = new ArrayList<>();
-        File fichier = new File(chemin);
+        return charger(Paths.get(chemin));
+    }
 
-        if (!fichier.exists()) {
+    // Chargement depuis un chemin fourni.
+    public static List<Tache> charger(Path fichier) {
+        List<Tache> taches = new ArrayList<>();
+
+        if (!Files.exists(fichier)) {
             LOG.info("Aucun fichier de données trouvé. Démarrage avec une liste vide.");
             System.out.println("Aucun fichier de donnees : demarrage avec une liste vide.");
             return taches;
         }
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(fichier))) {
+        try (BufferedReader reader =
+                Files.newBufferedReader(fichier, StandardCharsets.UTF_8)) {
+
             String ligne;
 
             while ((ligne = reader.readLine()) != null) {
@@ -91,30 +107,42 @@ public class PersistanceTaches {
                     continue;
                 }
 
-                int identifiant = Integer.parseInt(colonnes[0]);
-                String titre = colonnes[1];
+                try {
+                    int identifiant = Integer.parseInt(colonnes[0].trim());
+                    String titre = colonnes[1];
 
-                Priorite priorite = Priorite.valueOf(
-                        colonnes[2].trim().toUpperCase(Locale.ROOT));
+                    String prioriteTexte = colonnes[2].trim()
+                            .toUpperCase(Locale.ROOT)
+                            .replace("É", "E")
+                            .replace("È", "E")
+                            .replace("Ê", "E")
+                            .replace("Ë", "E");
 
-                String echeanceTexte = colonnes[3];
-                boolean terminee = Boolean.parseBoolean(colonnes[4]);
+                    Priorite priorite = Priorite.valueOf(prioriteTexte);
 
-                Tache tache = new Tache(identifiant, titre);
-                tache.setPriorite(priorite);
+                    String echeanceTexte = colonnes[3].trim();
+                    boolean terminee = Boolean.parseBoolean(colonnes[4].trim());
 
-                if (!echeanceTexte.isEmpty()) {
-                    tache.setEcheance(LocalDate.parse(echeanceTexte));
+                    Tache tache = new Tache(identifiant, titre);
+                    tache.setPriorite(priorite);
+
+                    if (!echeanceTexte.isEmpty()) {
+                        tache.setEcheance(LocalDate.parse(echeanceTexte));
+                    }
+
+                    tache.setTerminee(terminee);
+                    taches.add(tache);
+
+                } catch (RuntimeException e) {
+                    LOG.warn("Ligne ignorée car elle contient des données invalides : {}", ligne);
+                    System.out.println("Ligne ignoree (donnees invalides) : " + ligne);
                 }
-
-                tache.setTerminee(terminee);
-                taches.add(tache);
             }
 
             System.out.println("Donnees rechargees : " + taches.size() + " tache(s).");
             LOG.info("Chargement réussi : {} tâche(s).", taches.size());
 
-        } catch (Exception e) {
+        } catch (IOException e) {
             LOG.error("Impossible de lire le fichier de données.", e);
             System.out.println("Fichier illisible : " + e.getMessage());
         }

@@ -110,11 +110,22 @@ public class GestionnaireTaches {
             System.out.println("Erreur : aucune tache ne possede l'identifiant #" + id + ".");
             return;
         }
+        String prioriteNormalisee = priorite == null
+                ? ""
+                : priorite.trim().toLowerCase(Locale.ROOT);
+
+        prioriteNormalisee = prioriteNormalisee
+                .replace("é", "e")
+                .replace("è", "e")
+                .replace("ê", "e")
+                .replace("ë", "e");
 
         Priorite nouvellePriorite = null;
 
         for (Priorite valeur : Priorite.values()) {
-            if (valeur.toString().equalsIgnoreCase(priorite)) {
+            String valeurNormalisee = valeur.toString().toLowerCase(Locale.ROOT);
+
+            if (valeurNormalisee.equals(prioriteNormalisee)) {
                 nouvellePriorite = valeur;
                 break;
             }

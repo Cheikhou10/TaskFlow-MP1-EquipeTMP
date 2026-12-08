@@ -12,8 +12,21 @@ import org.slf4j.LoggerFactory;
 
 public class GestionnaireTaches {
     private static final Logger LOG = LoggerFactory.getLogger(GestionnaireTaches.class);
+    private final String cheminDonnees;
     private final List<Tache> taches = new ArrayList<>();
     private int prochainId = 1;
+
+    public GestionnaireTaches() {
+        this("data/taches.csv");
+    }
+
+    public GestionnaireTaches(String cheminDonnees) {
+        if (cheminDonnees == null || cheminDonnees.isBlank()) {
+            throw new IllegalArgumentException("Le chemin des données est obligatoire.");
+        }
+
+        this.cheminDonnees = cheminDonnees;
+    }
 
     public int ajouterTache(String titre, String priorite) {
         if (titre == null || titre.trim().isEmpty()) {
@@ -185,11 +198,11 @@ public class GestionnaireTaches {
     }
 
     public void sauvegarder() {
-        PersistanceTaches.sauvegarder(taches);
+        PersistanceTaches.sauvegarder(taches, cheminDonnees);
     }
 
     public void recharger() {
-        List<Tache> tachesChargees = PersistanceTaches.charger();
+        List<Tache> tachesChargees = PersistanceTaches.charger(cheminDonnees);
         this.taches.clear();
         this.taches.addAll(tachesChargees);
 

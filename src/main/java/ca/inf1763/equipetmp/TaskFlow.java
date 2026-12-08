@@ -1,22 +1,34 @@
 package ca.inf1763.equipetmp;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Scanner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class TaskFlow {
 private static final Logger LOG = LoggerFactory.getLogger(TaskFlow.class);
-    private static final GestionnaireTaches gestionnaire = new GestionnaireTaches();
-    private static final Scanner scanner = new Scanner(System.in);
+    private static GestionnaireTaches gestionnaire;
+    private static Configuration configuration;
+    private static Scanner scanner;
 
 public static void main(String[] args) {
     LOG.info("Démarrage de TaskFlow.");
-
+    scanner = new Scanner(System.in);
     try {
+        configuration = new Configuration();
+        gestionnaire = new GestionnaireTaches(configuration.getCheminDonnees());
         gestionnaire.recharger();
+
+        LOG.info("Configuration chargée pour l'environnement : {}",
+                configuration.getEnvironnement());
+
     } catch (Exception e) {
-        LOG.error("Erreur lors du chargement des tâches.", e);
-        System.out.println("Erreur lors du chargement : " + e.getMessage());
+        LOG.error("Impossible de démarrer TaskFlow : {}", e.getMessage());
+        System.out.println("Impossible de démarrer TaskFlow : " + e.getMessage());
+        scanner.close();
+        return;
     }
 
     boolean continuer = true;
@@ -135,16 +147,43 @@ public static void main(String[] args) {
         gestionnaire.afficherTaches();
     }
 
-    // Methode de Fatima pour l'export Excel
-    private static void exporterExcel() {
-        System.out.print("Nom ou chemin du fichier Excel [taches.xlsx] : ");
-        String chemin = scanner.nextLine().trim();
+    // Methode pour l'export Excel
+private static void exporterExcel() {
+    try {
+        Path dossierExports = Path.of(configuration.getCheminExports());
+        Files.createDirectories(dossierExports);
 
-        if (chemin.isEmpty()) {
-            chemin = "taches.xlsx";
+        Path cheminParDefaut = dossierExports.resolve("taches.xlsx");
+
+        System.out.print("Nom ou chemin du fichier Excel [" + cheminParDefaut + "] : ");
+        String saisie = scanner.nextLine().trim();
+
+        Path chemin;
+
+        if (saisie.isEmpty()) {
+            chemin = cheminParDefaut;
+        } else {
+            Path cheminSaisi = Path.of(saisie);
+
+            if (cheminSaisi.getParent() == null) {
+                chemin = dossierExports.resolve(cheminSaisi);
+            } else {
+                chemin = cheminSaisi;
+            }
+        }
+
+        Path dossierParent = chemin.toAbsolutePath().getParent();
+
+        if (dossierParent != null) {
+            Files.createDirectories(dossierParent);
         }
 
         LOG.info("Export Excel demandé vers : {}", chemin);
-        ExportateurExcel.exporter(gestionnaire.getTaches(), chemin);
+        ExportateurExcel.exporter(gestionnaire.getTaches(), chemin.toString());
+
+    } catch (IOException e) {
+        LOG.error("Impossible de préparer le dossier d'exportation.", e);
+        System.out.println("Erreur : impossible de preparer le dossier d'exportation.");
     }
+}
 }

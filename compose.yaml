@@ -1,0 +1,17 @@
+services:
+  taskflow:
+    image: ${TASKFLOW_IMAGE:-taskflow:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    stdin_open: true
+    tty: true
+    environment:
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Dfile.encoding=UTF-8}
+    volumes:
+      - taskflow_data:/app/data
+      - ./exports:/app/exports
+      - ./logs:/app/logs
+
+volumes:
+  taskflow_data:

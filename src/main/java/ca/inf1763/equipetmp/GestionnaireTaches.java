@@ -1,5 +1,6 @@
 package ca.inf1763.equipetmp;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -38,13 +39,10 @@ public class GestionnaireTaches {
         Priorite prioriteChoisie = Priorite.NORMALE;
 
         if (priorite != null && !priorite.trim().isEmpty()) {
-            String prioriteNormalisee = priorite.trim().toLowerCase(Locale.ROOT);
-            prioriteNormalisee = prioriteNormalisee
-                    .replace("é", "e")
-                    .replace("è", "e")
-                    .replace("ê", "e")
-                    .replace("ë", "e");
-
+            String prioriteNormalisee = Normalizer.normalize(
+                    priorite.trim().toLowerCase(Locale.ROOT),
+                    Normalizer.Form.NFD
+            ).replaceAll("\\p{M}", "");
             switch (prioriteNormalisee) {
                 case "basse":
                     prioriteChoisie = Priorite.BASSE;
@@ -123,11 +121,22 @@ public class GestionnaireTaches {
             System.out.println("Erreur : aucune tache ne possede l'identifiant #" + id + ".");
             return;
         }
+        String prioriteNormalisee = priorite == null
+                ? ""
+                : priorite.trim().toLowerCase(Locale.ROOT);
+
+        prioriteNormalisee = prioriteNormalisee
+                .replace("é", "e")
+                .replace("è", "e")
+                .replace("ê", "e")
+                .replace("ë", "e");
 
         Priorite nouvellePriorite = null;
 
         for (Priorite valeur : Priorite.values()) {
-            if (valeur.toString().equalsIgnoreCase(priorite)) {
+            String valeurNormalisee = valeur.toString().toLowerCase(Locale.ROOT);
+
+            if (valeurNormalisee.equals(prioriteNormalisee)) {
                 nouvellePriorite = valeur;
                 break;
             }

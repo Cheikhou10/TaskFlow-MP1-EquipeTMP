@@ -221,4 +221,27 @@ class GestionnaireTachesTest {
                 () -> new GestionnaireTaches(" ")
         );
     }
+  @ParameterizedTest
+@CsvSource({
+    "2028-02-28, true",
+    "2028-02-29, true",
+    "2028-02-30, false",
+    "2027-02-29, false"
+})
+@DisplayName("Verifier les dates limites de fevrier")
+void testDatesLimites(String date, boolean valide) {
+    // Arrange
+    int id = gestionnaire.ajouterTache("Reviser Java", "Normale");
+
+    // Act
+    gestionnaire.gererEcheance(id, date);
+
+    // Assert
+    if (valide) {
+        assertEquals(LocalDate.parse(date),
+                gestionnaire.getTaches().get(0).getEcheance());
+    } else {
+        assertNull(gestionnaire.getTaches().get(0).getEcheance());
+    }
+}  
 }

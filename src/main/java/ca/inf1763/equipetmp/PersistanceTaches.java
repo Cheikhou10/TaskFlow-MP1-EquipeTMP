@@ -1,3 +1,4 @@
+
 package ca.inf1763.equipetmp;
 
 import java.io.BufferedReader;
@@ -24,7 +25,12 @@ public class PersistanceTaches {
         sauvegarder(taches, Paths.get(FICHIER_CSV));
     }
 
-    // Sauvegarde dans un chemin fourni, notamment pour les tests.
+    // Compatibilité avec les méthodes utilisant un chemin String.
+    public static void sauvegarder(List<Tache> taches, String chemin) {
+        sauvegarder(taches, Paths.get(chemin));
+    }
+
+    // Sauvegarde dans un chemin fourni.
     public static void sauvegarder(List<Tache> taches, Path fichier) {
         try {
             Path dossier = fichier.getParent();
@@ -66,7 +72,12 @@ public class PersistanceTaches {
         return charger(Paths.get(FICHIER_CSV));
     }
 
-    // Chargement depuis un chemin fourni, notamment pour les tests.
+    // Compatibilité avec les méthodes utilisant un chemin String.
+    public static List<Tache> charger(String chemin) {
+        return charger(Paths.get(chemin));
+    }
+
+    // Chargement depuis un chemin fourni.
     public static List<Tache> charger(Path fichier) {
         List<Tache> taches = new ArrayList<>();
 
@@ -122,7 +133,7 @@ public class PersistanceTaches {
                     tache.setTerminee(terminee);
                     taches.add(tache);
 
-                } catch (IllegalArgumentException e) {
+                } catch (RuntimeException e) {
                     LOG.warn("Ligne ignorée car elle contient des données invalides : {}", ligne);
                     System.out.println("Ligne ignoree (donnees invalides) : " + ligne);
                 }

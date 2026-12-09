@@ -1,3 +1,4 @@
+
 package ca.inf1763.equipetmp;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -6,7 +7,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
@@ -19,8 +19,31 @@ class PersistanceTachesTest {
     Path dossierTemporaire;
 
     @Test
-    @DisplayName("Les tâches sauvegardées peuvent être rechargées")
-    void testSauvegarderEtRecharger() {
+    @DisplayName("Sauvegarder une tâche dans un fichier CSV")
+    void sauvegarderUneTache() throws IOException {
+        Tache tache = new Tache(1, "Tester la sauvegarde");
+        Path fichier = dossierTemporaire.resolve("taches.csv");
+
+        PersistanceTaches.sauvegarder(List.of(tache), fichier);
+
+        assertTrue(Files.exists(fichier));
+        assertTrue(Files.size(fichier) > 0);
+    }
+
+    @Test
+    @DisplayName("Créer automatiquement le dossier de sauvegarde")
+    void creerDossierSauvegarde() {
+        Tache tache = new Tache(1, "Créer un dossier");
+        Path fichier = dossierTemporaire.resolve("nouveau/dossier/taches.csv");
+
+        PersistanceTaches.sauvegarder(List.of(tache), fichier);
+
+        assertTrue(Files.exists(fichier));
+    }
+
+    @Test
+    @DisplayName("Sauvegarder et recharger correctement plusieurs tâches")
+    void sauvegarderEtRecharger() {
         Path fichier = dossierTemporaire.resolve("taches.csv");
 
         Tache premiere = new Tache(1, "Réviser Java");
@@ -30,9 +53,7 @@ class PersistanceTachesTest {
 
         Tache deuxieme = new Tache(2, "Faire les exercices");
 
-        List<Tache> taches = List.of(premiere, deuxieme);
-
-        PersistanceTaches.sauvegarder(taches, fichier);
+        PersistanceTaches.sauvegarder(List.of(premiere, deuxieme), fichier);
         List<Tache> rechargees = PersistanceTaches.charger(fichier);
 
         assertEquals(2, rechargees.size());
@@ -52,40 +73,55 @@ class PersistanceTachesTest {
     }
 
     @Test
-    @DisplayName("Le chargement d'un fichier absent retourne une liste vide")
-    void testChargerFichierAbsent() {
-        Path fichier = dossierTemporaire.resolve("absent.csv");
+    @DisplayName("Retourner une liste vide si le fichier est absent")
+    void fichierAbsent() {
+        Path fichier = dossierTemporaire.resolve("inexistant.csv");
 
-        List<Tache> rechargees = PersistanceTaches.charger(fichier);
+        List<Tache> resultat = PersistanceTaches.charger(fichier);
 
-        assertTrue(rechargees.isEmpty());
+        assertNotNull(resultat);
+        assertTrue(resultat.isEmpty());
     }
 
     @Test
-    @DisplayName("Le chargement d'un fichier vide retourne une liste vide")
-    void testChargerFichierVide() throws IOException {
+    @DisplayName("Retourner une liste vide si le fichier est vide")
+    void fichierVide() throws IOException {
         Path fichier = dossierTemporaire.resolve("vide.csv");
         Files.createFile(fichier);
 
-        List<Tache> rechargees = PersistanceTaches.charger(fichier);
+        List<Tache> resultat = PersistanceTaches.charger(fichier);
 
-        assertTrue(rechargees.isEmpty());
+        assertTrue(resultat.isEmpty());
     }
 
     @Test
-    @DisplayName("Les lignes CSV mal formées sont ignorées")
-    void testIgnorerLigneInvalide() throws IOException {
+    @DisplayName("Ignorer les lignes CSV au format invalide")
+    void ignorerLigneInvalide() throws IOException {
         Path fichier = dossierTemporaire.resolve("malforme.csv");
 
-        List<String> lignes = new ArrayList<>();
-        lignes.add("ligne invalide");
-        lignes.add("1;Réviser Java;Normale;2026-12-15;false");
+        Files.writeString(fichier,
+                "ligne invalide\n"
+                + "1;Tâche valide;NORMALE;;false\n");
 
-        Files.write(fichier, lignes);
+        List<Tache> resultat = PersistanceTaches.charger(fichier);
 
-        List<Tache> rechargees = PersistanceTaches.charger(fichier);
+        assertEquals(1, resultat.size());
+        assertEquals("Tâche valide", resultat.get(0).getTitre());
+    }
 
-        assertEquals(1, rechargees.size());
-        assertEquals("Réviser Java", rechargees.get(0).getTitre());
+    @Test
+    @DisplayName("Ignorer les lignes vides du fichier CSV")
+    void ignorerLignesVides() throws IOException {
+        Path fichier = dossierTemporaire.resolve("taches-vides.csv");
+
+        Files.writeString(fichier,
+                "\n"
+                + "1;Tâche valide;NORMALE;;false\n"
+                + "\n");
+
+        List<Tache> resultat = PersistanceTaches.charger(fichier);
+
+        assertEquals(1, resultat.size());
+        assertEquals("Tâche valide", resultat.get(0).getTitre());
     }
 }

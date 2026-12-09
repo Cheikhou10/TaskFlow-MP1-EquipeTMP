@@ -58,7 +58,7 @@
     <build>
         <plugins>
 
-            <!-- Compilation Java -->
+            <!-- Compilation avec Java 21 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -72,7 +72,7 @@
                 <version>${surefire.version}</version>
             </plugin>
 
-            <!-- Génération du rapport de couverture JaCoCo -->
+            <!-- Mesure de la couverture des tests avec JaCoCo -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
@@ -85,8 +85,8 @@
                         </goals>
                     </execution>
                     <execution>
-                        <id>report</id>
-                        <phase>verify</phase>
+                        <id>rapport-couverture</id>
+                        <phase>test</phase>
                         <goals>
                             <goal>report</goal>
                         </goals>

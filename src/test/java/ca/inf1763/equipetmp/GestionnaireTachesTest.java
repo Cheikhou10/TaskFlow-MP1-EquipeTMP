@@ -27,6 +27,7 @@ class GestionnaireTachesTest {
         assertEquals(1, id);
         assertEquals(1, gestionnaire.getTaches().size());
         assertEquals("Réviser Java", gestionnaire.getTaches().get(0).getTitre());
+        assertEquals(Priorite.NORMALE, gestionnaire.getTaches().get(0).getPriorite());
     }
 
     @Test
@@ -40,26 +41,19 @@ class GestionnaireTachesTest {
     @Test
     @DisplayName("Un titre nul est refusé")
     void testTitreNull() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> gestionnaire.ajouterTache(null, "Normale")
-        );
+        assertThrows(IllegalArgumentException.class, () -> gestionnaire.ajouterTache(null, "Normale"));
     }
 
     @Test
     @DisplayName("Un titre vide est refusé")
     void testTitreVide() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> gestionnaire.ajouterTache("   ", "Normale")
-        );
+        assertThrows(IllegalArgumentException.class, () -> gestionnaire.ajouterTache("   ", "Normale"));
     }
 
     @Test
     @DisplayName("Une priorité vide devient normale")
     void testPrioriteVide() {
         gestionnaire.ajouterTache("Tâche", " ");
-
         assertEquals(Priorite.NORMALE, gestionnaire.getTaches().get(0).getPriorite());
     }
 
@@ -74,7 +68,6 @@ class GestionnaireTachesTest {
     @DisplayName("Les priorités acceptées sont normalisées")
     void testPrioritesValides(String entree, String resultatAttendu) {
         gestionnaire.ajouterTache("Tâche", entree);
-
         assertEquals(Priorite.valueOf(resultatAttendu), gestionnaire.getTaches().get(0).getPriorite());
     }
 
@@ -82,22 +75,15 @@ class GestionnaireTachesTest {
     @DisplayName("Une priorité avec accent Unicode décomposé est acceptée")
     void testPrioriteAvecAccentUnicodeDecompose() {
         String priorite = "E\u0301leve\u0301e";
-
         gestionnaire.ajouterTache("Tâche", priorite);
-
-        assertEquals(
-                Priorite.ELEVEE,
-                gestionnaire.getTaches().get(0).getPriorite()
-        );
+        assertEquals(Priorite.ELEVEE, gestionnaire.getTaches().get(0).getPriorite());
     }
 
     @Test
     @DisplayName("Une priorité inconnue est refusée")
     void testPrioriteInvalide() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> gestionnaire.ajouterTache("Tâche", "Urgente")
-        );
+        assertThrows(IllegalArgumentException.class, () -> gestionnaire.ajouterTache("Tâche", "Urgente"));
+        assertTrue(gestionnaire.getTaches().isEmpty());
     }
 
     @Test
@@ -109,60 +95,81 @@ class GestionnaireTachesTest {
         assertAll(
                 () -> assertEquals(1, premierId),
                 () -> assertEquals(2, deuxiemeId),
-                () -> assertEquals(3, gestionnaire.getProchainId())
-        );
+                () -> assertEquals(3, gestionnaire.getProchainId()));
     }
 
     @Test
     @DisplayName("Une tâche peut être marquée comme terminée")
     void testMarquerTerminee() {
         int id = gestionnaire.ajouterTache("Tâche", "Normale");
-
         gestionnaire.marquerTerminee(id);
 
         assertTrue(gestionnaire.getTaches().get(0).isTerminee());
+        assertEquals(Statut.TERMINEE, gestionnaire.getTaches().get(0).getStatut());
+    }
+
+    @Test
+    @DisplayName("Ne pas terminer deux fois la même tâche")
+    void neDevraitPasTerminerDeuxFoisUneTache() {
+        int id = gestionnaire.ajouterTache("Terminer le projet", "Normale");
+        gestionnaire.marquerTerminee(id);
+        gestionnaire.marquerTerminee(id);
+        assertEquals(Statut.TERMINEE, gestionnaire.getTaches().get(0).getStatut());
+    }
+
+    @Test
+    @DisplayName("Ne pas terminer une tâche avec un identifiant inexistant")
+    void nePasTerminerTacheInexistante() {
+        gestionnaire.ajouterTache("Réviser Java", "Normale");
+        gestionnaire.marquerTerminee(999);
+        assertFalse(gestionnaire.getTaches().get(0).isTerminee());
     }
 
     @Test
     @DisplayName("Une priorité existante peut être modifiée")
     void testModifierPriorite() {
         int id = gestionnaire.ajouterTache("Tâche", "Normale");
-
-        gestionnaire.modifierPriorite(id, "Basse");
-
-        assertEquals(Priorite.BASSE, gestionnaire.getTaches().get(0).getPriorite());
+        gestionnaire.modifierPriorite(id, "Elevee");
+        assertEquals(Priorite.ELEVEE, gestionnaire.getTaches().get(0).getPriorite());
     }
 
     @Test
     @DisplayName("Une priorité invalide ne modifie pas la tâche")
     void testModifierPrioriteInvalide() {
         int id = gestionnaire.ajouterTache("Tâche", "Normale");
-
         gestionnaire.modifierPriorite(id, "Urgente");
-
         assertEquals(Priorite.NORMALE, gestionnaire.getTaches().get(0).getPriorite());
+    }
+
+    @Test
+    @DisplayName("Ne modifie pas la priorité d'une tâche inexistante")
+    void nePasModifierPrioriteTacheInexistante() {
+        gestionnaire.ajouterTache("Réviser Java", "Normale");
+        gestionnaire.modifierPriorite(999, "Élevée");
+        assertEquals(Priorite.NORMALE, gestionnaire.getTaches().get(0).getPriorite());
+    }
+
+    @Test
+    @DisplayName("La priorité élevée avec accent peut être attribuée")
+    void modifierPrioriteAvecAccent() {
+        int id = gestionnaire.ajouterTache("Réviser Java", "Normale");
+        gestionnaire.modifierPriorite(id, "Élevée");
+        assertEquals(Priorite.ELEVEE, gestionnaire.getTaches().get(0).getPriorite());
     }
 
     @Test
     @DisplayName("Une échéance valide peut être ajoutée")
     void testAjouterEcheance() {
         int id = gestionnaire.ajouterTache("Tâche", "Normale");
-
         gestionnaire.gererEcheance(id, "2026-12-15");
-
-        assertEquals(
-                LocalDate.of(2026, 12, 15),
-                gestionnaire.getTaches().get(0).getEcheance()
-        );
+        assertEquals(LocalDate.of(2026, 12, 15), gestionnaire.getTaches().get(0).getEcheance());
     }
 
     @Test
     @DisplayName("Une date au mauvais format est refusée")
     void testFormatEcheanceInvalide() {
         int id = gestionnaire.ajouterTache("Tâche", "Normale");
-
         gestionnaire.gererEcheance(id, "15-12-2026");
-
         assertNull(gestionnaire.getTaches().get(0).getEcheance());
     }
 
@@ -170,9 +177,7 @@ class GestionnaireTachesTest {
     @DisplayName("Une date inexistante est refusée")
     void testDateInexistante() {
         int id = gestionnaire.ajouterTache("Tâche", "Normale");
-
         gestionnaire.gererEcheance(id, "2026-02-30");
-
         assertNull(gestionnaire.getTaches().get(0).getEcheance());
     }
 
@@ -180,47 +185,33 @@ class GestionnaireTachesTest {
     @DisplayName("Une échéance peut être retirée")
     void testRetirerEcheance() {
         int id = gestionnaire.ajouterTache("Tâche", "Normale");
-
         gestionnaire.gererEcheance(id, "2026-12-15");
         gestionnaire.gererEcheance(id, "");
-
         assertNull(gestionnaire.getTaches().get(0).getEcheance());
     }
-@Test
-@DisplayName("Ne termine pas une tâche avec un identifiant inexistant")
-void nePasTerminerTacheInexistante() {
-    // Arrange
-    int id = gestionnaire.ajouterTache("Réviser Java", "Normale");
 
-    // Act
-    gestionnaire.marquerTerminee(999);
-
-    // Assert
-    assertFalse(gestionnaire.getTaches().get(0).isTerminee());
-}
-
-@Test
-@DisplayName("Ne modifie pas la priorité d'une tâche inexistante")
-void nePasModifierPrioriteTacheInexistante() {
-    // Arrange
-    gestionnaire.ajouterTache("Réviser Java", "Normale");
-
-    // Act
-    gestionnaire.modifierPriorite(999, "Élevée");
-
-    // Assert
-    assertEquals(Priorite.NORMALE, gestionnaire.getTaches().get(0).getPriorite());
-}
     @Test
-    @DisplayName("La priorité élevée avec accent peut être attribuée")
-    void modifierPrioriteAvecAccent() {
-        int id = gestionnaire.ajouterTache("Réviser Java", "Normale");
+    @DisplayName("Refuser un chemin de données vide")
+    void devraitRefuserUnCheminVide() {
+        assertThrows(IllegalArgumentException.class, () -> new GestionnaireTaches(" "));
+    }
 
-        gestionnaire.modifierPriorite(id, "Élevée");
+    @ParameterizedTest
+    @CsvSource({
+            "2028-02-28, true",
+            "2028-02-29, true",
+            "2028-02-30, false",
+            "2027-02-29, false"
+    })
+    @DisplayName("Verifier les dates limites de fevrier")
+    void testDatesLimites(String date, boolean valide) {
+        int id = gestionnaire.ajouterTache("Reviser Java", "Normale");
+        gestionnaire.gererEcheance(id, date);
 
-        assertEquals(
-                Priorite.ELEVEE,
-                gestionnaire.getTaches().get(0).getPriorite()
-        );
+        if (valide) {
+            assertEquals(LocalDate.parse(date), gestionnaire.getTaches().get(0).getEcheance());
+        } else {
+            assertNull(gestionnaire.getTaches().get(0).getEcheance());
+        }
     }
 }

@@ -79,6 +79,19 @@ class GestionnaireTachesTest {
     }
 
     @Test
+    @DisplayName("Une priorité avec accent Unicode décomposé est acceptée")
+    void testPrioriteAvecAccentUnicodeDecompose() {
+        String priorite = "E\u0301leve\u0301e";
+
+        gestionnaire.ajouterTache("Tâche", priorite);
+
+        assertEquals(
+                Priorite.ELEVEE,
+                gestionnaire.getTaches().get(0).getPriorite()
+        );
+    }
+
+    @Test
     @DisplayName("Une priorité inconnue est refusée")
     void testPrioriteInvalide() {
         assertThrows(
@@ -198,4 +211,16 @@ void nePasModifierPrioriteTacheInexistante() {
     // Assert
     assertEquals(Priorite.NORMALE, gestionnaire.getTaches().get(0).getPriorite());
 }
+    @Test
+    @DisplayName("La priorité élevée avec accent peut être attribuée")
+    void modifierPrioriteAvecAccent() {
+        int id = gestionnaire.ajouterTache("Réviser Java", "Normale");
+
+        gestionnaire.modifierPriorite(id, "Élevée");
+
+        assertEquals(
+                Priorite.ELEVEE,
+                gestionnaire.getTaches().get(0).getPriorite()
+        );
+    }
 }

@@ -86,7 +86,7 @@
                     </execution>
                     <execution>
                         <id>rapport-couverture</id>
-                        <phase>verify</phase>
+                        <phase>test</phase>
                         <goals>
                             <goal>report</goal>
                         </goals>

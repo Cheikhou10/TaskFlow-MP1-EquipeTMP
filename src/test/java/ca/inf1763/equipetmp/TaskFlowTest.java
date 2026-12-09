@@ -131,4 +131,42 @@ class TaskFlowTest {
             System.setOut(sortieOriginale);
         }
     }
+    @Test
+@org.junit.jupiter.api.DisplayName("Afficher le resume sans divulguer la cle")
+void devraitAfficherResume() {
+    // Arrange
+    java.io.InputStream ancienneEntree = System.in;
+    java.io.PrintStream ancienneSortie = System.out;
+    String ancienneCle = System.getProperty("rapports.cle");
+
+    ByteArrayOutputStream sortie = new ByteArrayOutputStream();
+
+    try {
+        System.setProperty("rapports.cle", "secret-factice-123");
+        System.setIn(new ByteArrayInputStream("8\n0\n".getBytes()));
+        System.setOut(new java.io.PrintStream(sortie));
+
+        // Act
+        TaskFlow.main(new String[0]);
+
+        // Assert
+        String resultat = sortie.toString();
+
+        assertTrue(resultat.contains("RESUME"));
+        assertTrue(resultat.contains("Taches en retard"));
+        assertTrue(resultat.contains("URL du service"));
+        assertTrue(resultat.contains("********"));
+        assertTrue(!resultat.contains("secret-factice-123"));
+
+    } finally {
+        System.setIn(ancienneEntree);
+        System.setOut(ancienneSortie);
+
+        if (ancienneCle == null) {
+            System.clearProperty("rapports.cle");
+        } else {
+            System.setProperty("rapports.cle", ancienneCle);
+        }
+    }
+}
 }

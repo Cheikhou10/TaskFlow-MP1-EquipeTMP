@@ -79,6 +79,19 @@ class GestionnaireTachesTest {
     }
 
     @Test
+    @DisplayName("Une priorité avec accent Unicode décomposé est acceptée")
+    void testPrioriteAvecAccentUnicodeDecompose() {
+        String priorite = "E\u0301leve\u0301e";
+
+        gestionnaire.ajouterTache("Tâche", priorite);
+
+        assertEquals(
+                Priorite.ELEVEE,
+                gestionnaire.getTaches().get(0).getPriorite()
+        );
+    }
+
+    @Test
     @DisplayName("Une priorité inconnue est refusée")
     void testPrioriteInvalide() {
         assertThrows(

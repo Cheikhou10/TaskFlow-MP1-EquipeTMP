@@ -189,4 +189,21 @@ class ConfigurationTest {
 
         assertEquals("profil.csv", configuration.getCheminDonnees());
     }
+  @Test
+@DisplayName("Utiliser dev comme environnement par defaut")
+void devraitUtiliserDevParDefaut() {
+    // Arrange
+    Properties systeme = new Properties();
+    Map<String, String> environnement = new HashMap<>();
+    Properties fichierEnv = new Properties();
+    fichierEnv.setProperty("RAPPORTS_CLE", "cle-factice-test");
+
+    // Act
+    Configuration configuration = new Configuration(
+            systeme, environnement, fichierEnv,
+            new Properties(), new Properties());
+
+    // Assert
+    assertEquals("dev", configuration.getEnvironnement());
+}  
 }

@@ -3,6 +3,7 @@ package ca.inf1763.equipetmp;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.Scanner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,6 +61,9 @@ public static void main(String[] args) {
                 case "7":
                     exporterExcel();
                     break;
+                case "8":
+                     afficherResume();
+                    break;   
                 case "0":
                     LOG.info("Fermeture demandée par l'utilisateur.");
                     continuer = false;
@@ -91,6 +95,7 @@ public static void main(String[] args) {
         System.out.println("5. Gerer l'echeance d'une tache");
         System.out.println("6. Sauvegarder les taches");
         System.out.println("7. Exporter les taches vers Excel");
+        System.out.println("8. Resume");
         System.out.println("0. Quitter");
         System.out.print("Votre choix : ");
     }
@@ -185,5 +190,34 @@ private static void exporterExcel() {
         LOG.error("Impossible de préparer le dossier d'exportation.", e);
         System.out.println("Erreur : impossible de preparer le dossier d'exportation.");
     }
+}
+private static void afficherResume() {
+    int enRetard = 0;
+
+    System.out.println("\n========== RESUME ==========");
+
+    for (Statut statut : Statut.values()) {
+        int nombre = 0;
+
+        for (Tache tache : gestionnaire.getTaches()) {
+            if (tache.getStatut() == statut) {
+                nombre++;
+            }
+        }
+
+        System.out.println(statut + " : " + nombre);
+    }
+
+    for (Tache tache : gestionnaire.getTaches()) {
+        if (tache.estEnRetard(LocalDate.now())) {
+            enRetard++;
+        }
+    }
+
+    System.out.println("Taches en retard : " + enRetard);
+    System.out.println("URL du service : "
+            + configuration.getRapportsUrl());
+    System.out.println("Cle secrete : ********");
+    System.out.println("Envoi du resume simule.");
 }
 }

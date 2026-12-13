@@ -30,8 +30,8 @@ jobs:
           RAPPORTS_CLE: ${{ secrets.RAPPORTS_CLE }}
           APP_ENV: test
         run: |
-          java -jar target/taskflow-1.2.0-SNAPSHOT-all.jar < verification/scenarios-maven/01-liste-vide.txt > sortie-test.txt
-          diff verification/references/01-liste-vide.txt sortie-test.txt || true
+          java -jar target/taskflow-1.2.0-SNAPSHOT-all.jar < verification/scenarios-maven/08-test-ci.txt > sortie-test.txt
+          diff --strip-trailing-cr -u verification/references/08-test-ci.txt sortie-test.txt
 
       - name: Publier les artefacts (JAR et JaCoCo)
         uses: actions/upload-artifact@v4

@@ -8,9 +8,10 @@ services:
     tty: true
     environment:
       JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Dfile.encoding=UTF-8}
+      RAPPORTS_CLE: ${RAPPORTS_CLE:-}
     volumes:
       - taskflow_data:/app/data
-      - ./exports:/app/exports
+      - ${TASKFLOW_EXPORTS:-./exports}:/app/exports
       - ./logs:/app/logs
 
 volumes:

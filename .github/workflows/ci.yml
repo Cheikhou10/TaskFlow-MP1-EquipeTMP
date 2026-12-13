@@ -27,7 +27,7 @@ jobs:
 
       - name: Tester le JAR avec un scénario
         env:
-          RAPPORTS_CLE: ${{ secrets.RAPPORTS_CLE }}
+          RAPPORTS_CLE: cle_test_locale
           APP_ENV: test
         run: |
           java -jar target/taskflow-1.2.0-SNAPSHOT-all.jar < verification/scenarios-maven/08-test-ci.txt > sortie-test.txt

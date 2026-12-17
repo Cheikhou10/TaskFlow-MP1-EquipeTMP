@@ -17,4 +17,4 @@ RUN mkdir -p /app/data /app/exports /app/logs
 
 COPY --from=build /workspace/target/taskflow-*-all.jar /app/taskflow.jar
 
-CMD ["java", "-jar", "/app/taskflow.jar"]
+ENTRYPOINT ["java", "-jar", "/app/taskflow.jar"]

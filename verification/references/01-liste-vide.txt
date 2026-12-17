@@ -8,6 +8,7 @@ Aucun fichier de donnees : demarrage avec une liste vide.
 5. Gerer l'echeance d'une tache
 6. Sauvegarder les taches
 7. Exporter les taches vers Excel
+8. Resume
 0. Quitter
 Votre choix : Aucune tache a afficher.
 
@@ -19,5 +20,6 @@ Votre choix : Aucune tache a afficher.
 5. Gerer l'echeance d'une tache
 6. Sauvegarder les taches
 7. Exporter les taches vers Excel
+8. Resume
 0. Quitter
 Votre choix : Merci d'avoir utilise TaskFlow. Au revoir !

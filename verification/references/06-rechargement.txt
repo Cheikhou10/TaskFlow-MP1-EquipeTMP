@@ -8,6 +8,7 @@ Donnees rechargees : 1 tache(s).
 5. Gerer l'echeance d'une tache
 6. Sauvegarder les taches
 7. Exporter les taches vers Excel
+8. Resume
 0. Quitter
 Votre choix : Liste des taches :
 #1 | Verifier le serveur | Basse | aucune | A faire
@@ -20,5 +21,6 @@ Votre choix : Liste des taches :
 5. Gerer l'echeance d'une tache
 6. Sauvegarder les taches
 7. Exporter les taches vers Excel
+8. Resume
 0. Quitter
 Votre choix : Merci d'avoir utilise TaskFlow. Au revoir !

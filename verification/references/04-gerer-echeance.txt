@@ -8,6 +8,7 @@ Aucun fichier de donnees : demarrage avec une liste vide.
 5. Gerer l'echeance d'une tache
 6. Sauvegarder les taches
 7. Exporter les taches vers Excel
+8. Resume
 0. Quitter
 Votre choix : Titre de la tache : Priorite (Basse/Normale/Elevee) [Normale] : Tache ajoutee avec succes. Identifiant : #1
 Echeance (AAAA-MM-JJ, vide pour ignorer) : 
@@ -19,6 +20,7 @@ Echeance (AAAA-MM-JJ, vide pour ignorer) :
 5. Gerer l'echeance d'une tache
 6. Sauvegarder les taches
 7. Exporter les taches vers Excel
+8. Resume
 0. Quitter
 Votre choix : Identifiant de la tache : Date (AAAA-MM-JJ, vide pour retirer l'echeance) : L'echeance de la tache #1 est fixee au 2027-01-15.
 
@@ -30,6 +32,7 @@ Votre choix : Identifiant de la tache : Date (AAAA-MM-JJ, vide pour retirer l'ec
 5. Gerer l'echeance d'une tache
 6. Sauvegarder les taches
 7. Exporter les taches vers Excel
+8. Resume
 0. Quitter
 Votre choix : Liste des taches :
 #1 | Verifier le serveur | Normale | 2027-01-15 | A faire
@@ -42,6 +45,7 @@ Votre choix : Liste des taches :
 5. Gerer l'echeance d'une tache
 6. Sauvegarder les taches
 7. Exporter les taches vers Excel
+8. Resume
 0. Quitter
 Votre choix : Identifiant de la tache : Date (AAAA-MM-JJ, vide pour retirer l'echeance) : L'echeance de la tache #1 a ete retiree.
 
@@ -53,6 +57,7 @@ Votre choix : Identifiant de la tache : Date (AAAA-MM-JJ, vide pour retirer l'ec
 5. Gerer l'echeance d'une tache
 6. Sauvegarder les taches
 7. Exporter les taches vers Excel
+8. Resume
 0. Quitter
 Votre choix : Liste des taches :
 #1 | Verifier le serveur | Normale | aucune | A faire
@@ -65,5 +70,6 @@ Votre choix : Liste des taches :
 5. Gerer l'echeance d'une tache
 6. Sauvegarder les taches
 7. Exporter les taches vers Excel
+8. Resume
 0. Quitter
 Votre choix : Merci d'avoir utilise TaskFlow. Au revoir !
